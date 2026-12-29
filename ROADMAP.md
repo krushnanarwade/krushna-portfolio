@@ -1,10 +1,15 @@
 # Portfolio roadmap
 
-Updated 2026-12-29 · Hosting on Render · Local changes pending publication
+Hosting on Render · GitHub Actions checks main before deployment
+
+## Portrait clarity
+
+- [x] Reserve three quarters of the particle budget for the head, preserve shadow detail and soften the transition into the shoulders.
+- [x] Reduce pointer displacement near facial features, start the reveal earlier and stagger the closing text.
 
 Mark an item complete after verification and add a dated entry below with the change, files and result.
 
-## Branching timeline and hero · verified locally
+## Branching timeline and hero · live
 
 - [x] Integrate split, rotating copy and an intro progress line into the existing six-second portrait sequence.
 - [x] Grow an original particle tree alongside education, mentorship and training. Keep the milestones readable without animation.

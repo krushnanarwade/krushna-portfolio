@@ -307,7 +307,7 @@ nav .logo{font:820 clamp(13px,1.1vw,20px) Inter;letter-spacing:-.035em}
 .statement span:first-child{text-align:right}
 .statement span{width:29%}
 .statement strong{display:block;font-weight:820;padding-bottom:.08em}
-.boot .statement,.playing .statement,.film-meter{visibility:hidden}
+.boot .statement,.film-meter{visibility:hidden}
 .playing .film-meter{visibility:visible}
 .film-meter{position:absolute;top:7%;left:20%;width:60%;height:1px;background:#ffffff21;pointer-events:none;animation:meter-hide 6s both}
 .film-meter div{height:100%;background:var(--sky);transform-origin:left}

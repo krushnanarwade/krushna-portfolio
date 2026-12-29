@@ -157,16 +157,21 @@ function sampleFace(image,count){
   ctx.drawImage(image,0,0,432,374);
   const pixels=ctx.getImageData(0,0,864,748).data;
   const data=new Float32Array(count*6);
-  // Rejection sampling increases density at bright contours without losing shadows.
+  // Low-discrepancy sampling keeps coverage even when slower devices
+  // render only the first part of the buffer. Reserve 3 of 4 points for the head.
+  let headIndex=0,bodyIndex=0;
   for(let i=0;i<count;){
-    const x=Math.floor(Math.random()*864),y=Math.floor(Math.random()*748);
+    const head=i%4!==3;
+    const sample=head ? ++headIndex : ++bodyIndex;
+    const x=Math.floor((head?264:0)+(sample*.754877666%1)*(head?300:864));
+    const y=Math.floor((head?62:384)+(sample*.569840296%1)*(head?400:364));
     const j=(y*864+x)*4;
     if(!pixels[j+3])continue;
     const l=(.38*pixels[j]+.52*pixels[j+1]+.1*pixels[j+2])/255;
-    const edge=Math.min(1,Math.abs(pixels[j+1]-pixels[j-7])/85);
-    const hair=y<180&&l<.28;
-    const intensity=Math.min(1,.04+l*.98+edge*.31+(hair ? .085 : 0));
-    if(Math.random()>intensity+.12)continue;
+    const hair=y<182 && l<.26;
+    // Feather the dense portrait into the coarser shoulder particles.
+    const taper=head ? Math.min(1,(462-y)/60) : Math.min(1,(y-384)/64);
+    const intensity=taper*((head ? .095 : .05)+.92*l+(hair ? .11 : 0));
     const k=i++*6;
     data[k]=(x-414)/748;data[k+1]=y/748;
     data[k+2]=intensity;data[k+3]=Math.random();
@@ -192,23 +197,27 @@ function pointRenderer(canvas,photo){
     varying vec4 tint;
     void main(){
       float l=target.z;
-      float t=smoothstep(0.,1.,(phase-.31*seed.z-.09*abs(target.y-.4))/.63);
+      float face=1.-smoothstep(.54,.63,target.y);
+      float t=smoothstep(0.,1.,(phase-.23*seed.z-.12*(1.-face))/.62);
       float scatter=1.-t*(1.-away);
       vec2 p=target.xy;
       p.x*=1.+.004*sin(time*1.45);
-      p.y+=.004*sin(time*.92)+.0007*sin(seed.x*6.+time);
+      p.y+=.004*sin(time*.92)+.00042*sin(seed.x*6.+time);
       p=p*height+vec2(size.x*.5,size.y*mix(.39,.44,smoothstep(500.,950.,size.x))-height*.348);
-      p+=(mouse-size*.5)*.017*(seed.z+.4)*force;
+      p+=(mouse-size*.5)*.011*(1.+.25*(seed.z-.5))*force;
       vec2 delta=p-mouse;
       float radius=min(115.,height*.17);
-      p+=delta*.52*force*(1.-smoothstep(0.,radius,length(delta)));
+      p+=delta*mix(.5,.105,face)*force*(1.-smoothstep(0.,radius,length(delta)));
       vec2 from=seed.xy*size;
       float angle=seed.z*6.283+time*.84;
-      p=mix(p,from,scatter)+vec2(sin(angle),cos(angle))*height*scatter*(1.-scatter)*.79;
+      if(phase<1. && seed.z<.68){
+        from=vec2(size.x*(.12+.76*seed.x),size.y*(.64+.07*seed.y));
+      }
+      p=mix(p,from,scatter)+vec2(sin(angle),cos(angle))*height*scatter*(1.-scatter)*.53;
       gl_Position=vec4((p/size*2.-1.)*vec2(1.,-1.),0.,1.);
-      gl_PointSize=max(1.,diameter*(.72+.56*seed.z)*(1.-scatter*.56));
-      vec3 color=mix(vec3(.62,.75,1.),vec3(1.),seed.y);
-      tint=vec4(color,mix(.024+l*.74,.1*seed.z,scatter));
+      gl_PointSize=max(1.,diameter*(.86+.28*seed.z)*(1.-scatter*.56));
+      vec3 color=mix(vec3(.73,.84,1.),vec3(1.),seed.y);
+      tint=vec4(color,mix(l*.86,.18*seed.z,scatter));
     }`);
   shader(gl.FRAGMENT_SHADER,`
     precision mediump float;
@@ -248,7 +257,7 @@ function pointRenderer(canvas,photo){
     }
     last=now;
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform1f(u.diameter,Math.max(1.4,height*ratio*.77/Math.sqrt(count)));
+    gl.uniform1f(u.diameter,Math.max(1.4,height*ratio*.73/Math.sqrt(count)));
     gl.uniform1f(u.time,now*.001);
     gl.uniform1f(u.phase,phase);
     gl.uniform1f(u.away,away);
@@ -264,6 +273,7 @@ function pointRenderer(canvas,photo){
   const board=hero.querySelector('.billboard'),kinetic=hero.querySelector('.kinetic');
   const navItems=[...nav.querySelectorAll('.logo,.links a,#commands,#menu')];
   const details=[...hero.querySelectorAll('.role>div')];
+  const phrases=[...hero.querySelectorAll('.statement span')];
   const mouse={x:0,y:0,strength:0,goal:0,speed:0};
   const state={phase:1};
   let renderer,frame,timeline,timeout,inView=true,ready=false,away=0,failed=false;
@@ -309,7 +319,7 @@ function pointRenderer(canvas,photo){
     clearTimeout(timeout);
     timeline?.kill();timeline=null;
     hero.classList.remove('playing');
-    if(window.gsap)gsap.set([header,...navItems,...details,...source,...destination,byId('pivot'),byId('pivot').firstElementChild,folio,name,canvas,photo,board],{clearProps:'transform,opacity,visibility,clipPath'});
+    if(window.gsap)gsap.set([header,...navItems,...details,...phrases,...source,...destination,byId('pivot'),byId('pivot').firstElementChild,folio,name,canvas,photo,board],{clearProps:'transform,opacity,visibility,clipPath'});
     kinetic.style.visibility='hidden';
     skip.hidden=true;replay.hidden=!window.gsap;
     state.phase=1;
@@ -349,7 +359,8 @@ function pointRenderer(canvas,photo){
       .fromTo(header,{opacity:0},{opacity:1,duration:.42},4)
       .fromTo(navItems,{opacity:0,y:-9},{opacity:1,y:0,stagger:.055,duration:.44},4)
       .fromTo(details,{yPercent:110,opacity:0},{yPercent:0,opacity:1,stagger:.1,duration:.55},3.79)
-      .to(state,{phase:1,duration:2,ease:'none'},4);
+      .fromTo(phrases,{opacity:0},{opacity:1,duration:.55,stagger:.15},5.22)
+      .to(state,{phase:1,duration:2.22,ease:'none'},3.65);
     for(const [i,el] of source.entries()){
       const rect=el.getBoundingClientRect();
       const left=i<3;
