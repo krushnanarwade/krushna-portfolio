@@ -1,13 +1,59 @@
 # Portfolio roadmap
 
-Updated 2026-12-29 · Local production build verified · Deployment pending owner decision
+Updated 2026-12-29 · Hosting on Render · Local changes pending publication
 
 Mark an item complete after verification and add a dated entry below with the change, files and result.
 
-## Current release · Silver portrait intro
+## Branching timeline and hero · verified locally
+
+- [x] Integrate split, rotating copy and an intro progress line into the existing six-second portrait sequence.
+- [x] Grow an original particle tree alongside education, mentorship and training. Keep the milestones readable without animation.
+- [x] Connect the skills, project and contact interactions with ice-blue light and a dimensional KN monogram.
+- [x] Check desktop and mobile layouts, scroll reversal, reduced motion, browser tests and static export.
+
+Local checks passed at 360, 390, 768, 1024, 1440 and 1920 px. The browser suite checks the four timeline stages and reverse scrolling at 390 and 1440 px. All 24 local routes returned 200. The updated static export scored 97 performance and 100 accessibility in one mobile Lighthouse run, with a 2.6 s LCP. Recheck on Render after publication.
+
+## Portfolio cleanup · 2026-12-29
+
+- [x] Keep one prominent Download Resume button in About. Remove duplicates from Contact and the command menu.
+- [x] Remove the fictional renewal queue, demo controls, animation trigger and metadata. Keep the InsureReminder case study and full screenshot.
+
+- [x] Verified the PDF download, case study, screenshot and draft on desktop and mobile Chrome. Build and unit tests passed.
+
+## Project and performance update · 2026-12-29
+
+- [x] Label View Projects in the hero. Preserve one résumé download and the contact draft.
+- [x] Check seven public repositories. Add PulseCheck, Deepfake Detection, FoodHub and Student Registration alongside the existing projects. Keep Hotel Management separate because its repository was not identified.
+- [x] Add three screenshot previews from the original project templates. Keep the supplied InsureReminder screenshot. Describe the implementations without inventing usage, accuracy or revenue metrics.
+- [x] Confirm résumé, MCA and availability with Krushna.
+- [x] Defer GPU setup on the first visit and lower the mobile rendering budget. Keep the six-second sequence and reduced motion.
+- [x] Add a 1200 × 630 social image, canonical URL, social metadata and a custom 404 page.
+- [x] Add desktop and mobile browser tests to the workflow. Run locally at 360, 390, 768, 1024, 1440 and 1920 px. Verify 23 public routes on port 8000.
+
+### Performance measurements
+
+| Build | Mobile Lighthouse scores | Median performance | Median blocking time | Median LCP |
+| --- | --- | --- | --- | --- |
+| 2026-12-29 | journey.js, site.js, index.html, style.css, motion.js, app.py, browser checks | Added scrolling tree, animated copy, KN interactions and connected skills. Verified static export and local server. |
+| Previous live Render version | 94, 94, 96 | 94 | 264 ms | 1.9 s |
+| Updated local export | 96, 98, 98 | 98 | 50 ms | 2.4 s |
+
+All three updated accessibility scores were 100. These are separate environments. Repeat the audit on Render after publication, especially LCP. An earlier single live score of 68 carried a slow CPU warning.
+
+### Next checks and decisions
+
+- [ ] Publish only when authorized. Check the new GitHub Actions job and Render deployment, including /share.jpg, an unknown path, all project images and the résumé.
+- [ ] Test animation frame pacing and touch gestures on physical Android and iOS devices. Desktop Chrome emulation cannot verify either phone.
+- [ ] Add AWS Academy and Tata Forage verification links when Krushna supplies public credentials. LinkedIn blocked automated verification during the review.
+- [ ] Collect authentic screenshots for PulseCheck, TurfHub, Deepfake Detection and Hotel Management. Add measured results if documented.
+- [ ] Keep the current Render address until a domain is chosen and ownership verified. Update canonical and social URLs together when changing it.
+- [ ] Keep the email draft for now. Direct delivery requires a selected provider, recipient verification, server-side credentials, abuse controls and a decision on enquiry data handling. Never put mail credentials in the static export.
+
+## Release history · Silver portrait intro
 
 - [x] Add GitHub Actions checks for main and pull requests, plus a Render static site Blueprint gated on CI.
-- [ ] Connect the Blueprint in Render and verify the first live deployment.
+- [x] Verified the live Render Static Site at https://krushna-portfolio-29rh.onrender.com/ in Chrome. The replay control appeared, four demo records loaded and the résumé returned HTTP 200. No JavaScript page errors were reported during the check.
+- [x] Owner confirmed Render auto-deployment after CI and manual pull request previews.
 
 - [x] Review the 214 decoded frames of the supplied WhatsApp reference and compare the browser sequence with the source.
 - [x] Build the six-second GSAP timeline with a pivoting exclamation mark, swinging KRUSHNA letters, individual masked replacements and PORTFOLIO descent.
@@ -15,7 +61,6 @@ Mark an item complete after verification and add a dated entry below with the ch
 - [x] Add session playback, Skip Intro, Escape and replay. Keep the original sculpture in the command menu.
 - [x] Verify six Chrome widths, desktop and mobile navigation, contact draft, renewal demo, reduced motion and WebGL-disabled fallback. No axe violations in the tested Chrome states.
 - [x] Rebuild the 18-file static export. No deployment performed.
-- [ ] Measure frame pacing on physical integrated graphics and mobile devices. Audit this release separately from the previous Lighthouse scores.
 
 ## Previous release
 
@@ -31,19 +76,12 @@ Mark an item complete after verification and add a dated entry below with the ch
 - [x] Inspect desktop section captures and the phone hero. Run axe at 360 and 1440 with no violations reported in the tested states.
 - [x] Run the static production build and mobile Lighthouse audit. Pre-portrait local scores were 92 performance and 100 accessibility, with LCP of 2.1 seconds. Scores vary by machine and load.
 
-## Open items
-
-- [ ] Confirm the generated résumé, current degree status and freelance availability before publishing.
-- [ ] Verify the original GitHub and LinkedIn profile URLs in a normal browser. Automated access was unavailable. Check email app delivery separately.
-- [ ] Add real screenshots and repository or demo URLs when available. Only InsureReminder had a supplied screenshot and interactive demo.
-- [ ] Add Student Registration, Uptime and Link Checker, Deepfake Detection or a separate Restaurant Billing project once their details are verified. The existing Hotel Management System includes restaurant billing.
-- [ ] Profile sustained frame rate on the target 8 GB laptop and a capable GPU. Check phone Safari and Android Chrome on physical devices.
-- [ ] Recheck Lighthouse and navigation on a Vercel preview when deployment is authorized.
-
 ## Change log
 
 | Date | Files | Result |
 | --- | --- | --- |
+| 2026-12-29 | Portfolio, screenshots, CI, 404 | Verified the updated 23-file export and browser checks locally |
+| 2026-12-29 | index.html, site.js, motion.js, style.css | Consolidated résumé download and removed renewal simulation |
 | 2026-12-29 | index.html, site.js, style.css, motion.js | New monochrome introduction, particle portrait and ordered navigation |
 | 2026-12-29 | index.html, style.css, site.js, fonts, WebP assets, PDF | Redesigned portfolio and preserved project and enquiry flows |
 | 2026-12-29 | sculpture.js, motion.js, gsap.min.js, ScrollTrigger.min.js | Desktop motion and fallback paths tested in Chrome |
@@ -52,10 +90,4 @@ Mark an item complete after verification and add a dated entry below with the ch
 
 ## Repeat checks
 
-Run `python build.py` after source changes. Follow README.md for local preview.
-Local-only QA files live in `.qa/`. With Chrome and the installed QA dependencies,
-start Flask on port 8000. Run `node .qa/film.cjs`, `node .qa/mobile.cjs` and
-`node .qa/fallback.cjs` separately. The older test.cjs targets the previous hero.
-
-The old server on port 8000 was restarted after the asset allowlist changed.
-The new portrait release uses the same 18 public routes.
+Run the build and test commands in README.md. The browser tests start a temporary loopback server for the exported files and close it on completion.

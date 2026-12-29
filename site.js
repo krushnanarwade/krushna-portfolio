@@ -1,63 +1,4 @@
 const byId = id => document.getElementById(id);
-const people = [
-  ["Meera Shah", "Honda City", -2],
-  ["Kabir Rao", "Tata Nexon", 1],
-  ["Anaya Desai", "Maruti Swift", 3],
-  ["Rohan Kulkarni", "Hyundai i20", 7]
-];
-const contacted = new Set();
-let active = 0;
-
-function render() {
-  byId("status").textContent = contacted.size === people.length
-    ? "All contacts complete" : (people.length - contacted.size) + " remaining";
-  byId("rows").replaceChildren(...people.map(([name, car, days], i) => {
-    const row = document.createElement("button");
-    row.textContent = name;
-    row.setAttribute("aria-pressed", String(i === active));
-    const badge = document.createElement("small");
-    badge.textContent = contacted.has(i) ? "✓ Contacted" :
-      days < 0 ? "Expired" : days === 1 ? "Tomorrow" : "In " + days + " days";
-    row.append(badge);
-    row.onclick = () => {
-      active = i;
-      render();
-      byId("rows").children[i].focus({preventScroll:true});
-    };
-    return row;
-  }));
-  const [name, car, days] = people[active];
-  const expiry = new Date();
-  expiry.setDate(expiry.getDate() + days);
-  const lang = byId("lang").value;
-  const date = expiry.toLocaleDateString(lang + "-IN", {dateStyle:"long"});
-  const messages = {
-    en: `Hello ${name}, your ${car} insurance ${days < 0 ? "expired on" : "expires on"} ${date}. Would you like a renewal quote?`,
-    hi: `नमस्ते ${name}, आपकी ${car} की बीमा पॉलिसी ${date} को ${days < 0 ? "समाप्त हो गई थी" : "समाप्त होगी"}। क्या आप नवीनीकरण का प्रस्ताव चाहेंगे?`,
-    mr: `नमस्कार ${name}, तुमच्या ${car} च्या विम्याची मुदत ${date} रोजी ${days < 0 ? "संपली" : "संपेल"}. नूतनीकरणासाठी दरपत्रक हवे आहे का?`
-  };
-  byId("copy").lang = lang;
-  byId("copy").textContent = messages[lang];
-  byId("mark").textContent = contacted.has(active) ? "Undo contact" : "Mark contacted";
-}
-
-byId("mark").onclick = () => {
-  if (!contacted.delete(active)) {
-    contacted.add(active);
-    const next = people.findIndex((_, i) => !contacted.has(i));
-    if (next >= 0) active = next;
-  }
-  render();
-};
-byId("lang").onchange = render;
-byId("reset").onclick = () => {
-  contacted.clear();
-  active = 0;
-  byId("lang").value = "en";
-  render();
-};
-render();
-
 const email = byId("contactLink").href;
 function buildBrief() {
   const service = byId("service").value;
@@ -198,7 +139,7 @@ const observer=new IntersectionObserver(entries=>{
     }
   }
 });
-document.querySelectorAll('#art,#contact,.orbit,h2,.shot,article,.journey details,figure').forEach(el=>observer.observe(el));
+document.querySelectorAll('#art,#contact,.orbit,h2,.shot,.projects article,figure').forEach(el=>observer.observe(el));
 addEventListener('pointermove',e=>{
   if(still||!desktop.matches)return;
   pointer.x=e.clientX/innerWidth-.5;
@@ -279,7 +220,7 @@ function pointRenderer(canvas,photo){
   gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Portrait shader link failed');
   gl.useProgram(program);
-  const max=innerWidth<=600?9800:navigator.hardwareConcurrency>=12?36000:24000;
+  const max=innerWidth<=600?9000:navigator.hardwareConcurrency>=12?36000:24000;
   const buffer=gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   gl.bufferData(gl.ARRAY_BUFFER,sampleFace(photo,max),gl.STATIC_DRAW);
@@ -294,7 +235,7 @@ function pointRenderer(canvas,photo){
   function resize(){
     w=canvas.clientWidth;h=canvas.clientHeight;
     count=w<=600?Math.min(9800,max):max;
-    ratio=Math.min(devicePixelRatio,1.5);
+    ratio=Math.min(devicePixelRatio,w<=600?1.3:1.5);
     canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
     gl.viewport(0,0,canvas.width,canvas.height);
     height=Math.min(h*(w<=600?.71:.78),w*1.24);
@@ -338,10 +279,6 @@ function pointRenderer(canvas,photo){
     if(folio.offsetWidth)hero.style.setProperty('--size',size*width/folio.offsetWidth+'px');
   }
   function tick(now){
-    if(timeline&&timeline.time()<3.25){
-      frame=requestAnimationFrame(tick);
-      return;
-    }
     mouse.speed=(mouse.speed+(mouse.goal-mouse.strength)*.1)*.72;
     mouse.strength+=mouse.speed;
     renderer.draw(now,state.phase,away,mouse);
@@ -350,6 +287,8 @@ function pointRenderer(canvas,photo){
   function refresh(){
     cancelAnimationFrame(frame);
     if(!ready||!inView||document.hidden||!art.hidden)return;
+    // Build buffers just before the particle reveal, after the opening text.
+    if(timeline && timeline.time()<2.6)return;
     if(!renderer&&!failed&&(!still||timeline)){
       try{renderer=pointRenderer(canvas,photo);failed=!renderer}
       catch{failed=true}
@@ -363,11 +302,13 @@ function pointRenderer(canvas,photo){
     if(scrollY>8&&timeline)finish();
     away=still?0:Math.min(1,scrollY/(hero.offsetHeight*.78));
     board.style.opacity=1-away;
+    hero.querySelector('.statement').style.opacity=1-away;
     if(!timeline)canvas.style.opacity=1-away;
   }
   function finish(){
     clearTimeout(timeout);
     timeline?.kill();timeline=null;
+    hero.classList.remove('playing');
     if(window.gsap)gsap.set([header,...navItems,...details,...source,...destination,byId('pivot'),byId('pivot').firstElementChild,folio,name,canvas,photo,board],{clearProps:'transform,opacity,visibility,clipPath'});
     kinetic.style.visibility='hidden';
     skip.hidden=true;replay.hidden=!window.gsap;
@@ -378,6 +319,7 @@ function pointRenderer(canvas,photo){
   function play(){
     if(!window.gsap)return finish();
     art.hidden=true;canvas.hidden=false;
+    hero.classList.add('playing');
     byId('alternate').textContent='View original chrome sculpture';
     fit();
     skip.hidden=false;replay.hidden=true;
@@ -390,7 +332,8 @@ function pointRenderer(canvas,photo){
     timeout=setTimeout(finish,7400);
     state.phase=0;
     gsap.set(destination,{opacity:0});
-    tl.set(board,{y:rise,scale:.79},0)
+    tl.fromTo('.film-meter div',{scaleX:0},{scaleX:1,duration:6,ease:'none'},0)
+      .set(board,{y:rise,scale:.79},0)
       .set(name,{scale:.79},0)
       .fromTo(dot,{y:-font*.52,opacity:0,scale:.08},{y:0,opacity:1,scale:1,duration:.44,ease:'power2.in'},0)
       .to(dot,{scaleX:1.38,scaleY:.62,duration:.09},.44)
@@ -400,6 +343,7 @@ function pointRenderer(canvas,photo){
       .to(bar,{rotation:91,duration:.6},1.4)
       .to(dot,{scale:.01,opacity:0,duration:.23},1.91)
       .set(kinetic,{visibility:'hidden'},3.29)
+      .call(refresh,[],2.8)
       .to(board,{scale:1,y:0,duration:.7},3.3)
       .fromTo([canvas,photo],{opacity:0},{opacity:1,duration:.72},3.32)
       .fromTo(header,{opacity:0},{opacity:1,duration:.42},4)

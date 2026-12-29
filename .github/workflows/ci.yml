@@ -28,6 +28,11 @@ jobs:
         run: |
           node --check site.js
           node --check motion.js
+          node --check journey.js
           node --check sculpture.js
       - run: python build.py
       - run: python -m unittest -v
+      - name: Install browser driver for the runner's Chrome
+        run: npm install --prefix .qa --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
+      - name: Test exported portfolio in Chrome
+        run: node browser-check.cjs

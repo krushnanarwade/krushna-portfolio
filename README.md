@@ -2,13 +2,25 @@
 
 ## Render and GitHub Actions
 
-Pull requests and pushes to main run the JavaScript checks, Flask export
-and Python tests. Run `python build.py` then `python -m unittest -v` locally.
+The live site is https://krushna-portfolio-29rh.onrender.com/.
+It uses Render Static Site with the output directory `dist`. Render is configured
+to deploy main after CI passes. Pull request previews are manual.
+The existing service was created manually. The Blueprint is for new setups.
 
-For the first deployment, connect this repository in Render under New → Blueprint.
-Review render.yaml and approve the static site when ready to publish. Subsequent
-pushes to main trigger a deployment after CI passes. Pull requests only run CI.
-The Blueprint uses Render's GitHub integration and needs no deploy hook.
+To reproduce CI with Python, Node 22 and Chrome installed, run the following
+after installing requirements.txt.
+
+```powershell
+python build.py
+python -m unittest -v
+npm install --prefix .qa --ignore-scripts --no-audit --no-fund playwright-core@1.66.1
+node browser-check.cjs
+```
+
+The preview images analyzer.jpg, foodhub.jpg and students.jpg show the
+original project templates rendered locally with a preview session.
+They do not use real customer or student records. The social card is share.jpg.
+Update absolute metadata URLs in index.html when changing domains.
 
 See [ROADMAP.md](ROADMAP.md) for completed work, verification and remaining content.
 
@@ -44,7 +56,7 @@ submission database or automatic delivery.
 ## Editing
 
 - Edit content in `index.html`. Register new public files in `app.py`.
-- `site.js` handles navigation, commands, the demo, forms and motion preferences.
+- `site.js` handles navigation, commands, forms and motion preferences.
 - `motion.js` coordinates local GSAP and ScrollTrigger scripts. `sculpture.js` uses WebGL.
 - The Ctrl K button or Ctrl/Cmd+K opens commands, including motion controls.
 - Fonts are local with their licenses. No npm install is needed to run the site.

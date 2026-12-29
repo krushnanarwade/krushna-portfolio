@@ -21,15 +21,16 @@ function setup(){
   gsap.from('#about h2',{y:52,letterSpacing:'-.1em',scrollTrigger:scroll('#about h2')});
   gsap.from('.shot img',{clipPath:'inset(45% 0% 45% 0% round 16px)',scale:1.18,scrollTrigger:scroll('.shot')});
   gsap.from('#work .project>div',{x:-34,scrollTrigger:scroll('#work .project')});
-  gsap.from('#demo',{rotateX:8,transformPerspective:1100,y:40,scrollTrigger:scroll('#demo')});
-  gsap.utils.toArray('article').forEach((row,i)=>{
+  gsap.utils.toArray('.projects article').forEach((row,i)=>{
     gsap.from(row,{y:40,rotationY:i%2?-7:7,transformPerspective:950,
       scrollTrigger:scroll(row,'top 98%','top 68%')});
   });
   gsap.from('#services .cards>div',{y:42,stagger:.16,scrollTrigger:scroll('#services .cards')});
   gsap.from('figure',{clipPath:'inset(0% 48% 0% 48% round 20px)',scrollTrigger:scroll('figure')});
   gsap.fromTo('figure img',{scale:1.14,yPercent:-5},{yPercent:5,ease:'none',scrollTrigger:scroll('figure','top bottom','bottom top')});
-  gsap.from('.journey details',{x:24,stagger:.15,scrollTrigger:scroll('.journey')});
+  gsap.utils.toArray('.projects article h3').forEach(title=>{
+    gsap.from(title,{clipPath:'inset(0 90% 0 0)',scrollTrigger:scroll(title,'top 99%','top 79%')});
+  });
   gsap.from('.orbit',{scale:.89,rotateX:15,transformPerspective:1200,scrollTrigger:scroll('.orbit')});
   gsap.from('#contact h2',{letterSpacing:'-.11em',scrollTrigger:scroll('#contact h2')});
   gsap.from(word,{yPercent:34,stagger:.04,scrollTrigger:scroll('footer','top bottom','max')});
@@ -49,7 +50,7 @@ function setup(){
     }
     if(!springs.size)gsap.ticker.remove(step);
   }
-  const buttons=gsap.utils.toArray('.button,nav .outline');
+  const buttons=gsap.utils.toArray('.button,.actions a,.source');
   for(const el of buttons){
     const s={el,x:0,y:0,vx:0,vy:0};
     function target(x,y){
@@ -64,7 +65,7 @@ function setup(){
     listen(el,'pointerleave',()=>target(0,0));
   }
   const displacement=document.querySelector('feDisplacementMap');
-  const images=gsap.utils.toArray('.shot,figure');
+  const images=gsap.utils.toArray('.shot,figure,.preview');
   for(const el of images){
     const img=el.querySelector('img');
     listen(el,'pointerenter',()=>{

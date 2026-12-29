@@ -3,11 +3,17 @@ from flask import Flask, abort, send_from_directory
 app = Flask(__name__, static_folder=None)
 
 ASSETS = {
-    "gsap.min.js", "ScrollTrigger.min.js", "motion.js", "site.js", "style.css", "sculpture.js", "Krushna-Narwade.pdf",
+    "analyzer.jpg", "students.jpg", "foodhub.jpg", "share.jpg", "404.html",
+    "gsap.min.js", "ScrollTrigger.min.js", "motion.js", "journey.js", "site.js", "style.css", "sculpture.js", "Krushna-Narwade.pdf",
     "insurereminder.png", "dashboard.webp", "portrait.webp", "chrome.webp",
     "inter.woff2", "space-grotesk.woff2", "jetbrains-mono.woff2",
     "inter-LICENSE.txt", "space-grotesk-LICENSE.txt", "jetbrains-mono-LICENSE.txt",
 }
+
+
+@app.errorhandler(404)
+def missing_page(_error):
+    return send_from_directory(app.root_path, "404.html"), 404
 
 
 @app.get("/")

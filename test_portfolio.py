@@ -29,12 +29,17 @@ class PortfolioTests(unittest.TestCase):
                 with client.get(route) as response:
                     self.assertEqual(response.status_code, 200, route)
                     self.assertEqual(response.data, item.read_bytes(), route)
-            self.assertEqual(client.get("/app.py").status_code, 404)
+            for url in ("/app.py", "/missing/page"):
+                with client.get(url) as response:
+                    self.assertEqual(response.status_code, 404)
+                    self.assertIn(b"Page not found", response.data)
 
     def test_navigation_and_assets(self):
         page = Page()
         page.feed(Path("dist/index.html").read_text(encoding="utf8"))
         self.assertEqual(len(page.ids), len(set(page.ids)))
+        self.assertEqual(page.links.count("Krushna-Narwade.pdf"), 1)
+        self.assertNotIn("demo", page.ids)
         for link in page.links:
             if link.startswith("#"):
                 self.assertIn(link[1:], page.ids)
