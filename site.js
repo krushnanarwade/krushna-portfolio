@@ -233,7 +233,9 @@ function sampleFace(image,count){
     const l=(.38*pixels[j]+.52*pixels[j+1]+.1*pixels[j+2])/255;
     const hair=y<182 && l<.26;
     // Feather the dense portrait into the coarser shoulder particles.
-    const taper=head ? Math.min(1,(462-y)/60) : Math.min(1,(y-384)/64);
+    const fade=Math.min(1,Math.max(0,(y-384)/78));
+    const blend=fade*fade*(3-2*fade);
+    const taper=head ? 1-blend : blend;
     const intensity=taper*((head ? .095 : .05)+.92*l+(hair ? .11 : 0));
     const k=i++*6;
     data[k]=(x-414)/748;data[k+1]=y/748;
@@ -266,9 +268,10 @@ function pointRenderer(canvas,photo){
       float scatter=1.-t*(1.-away);
       vec2 p=target.xy;
       p.x*=1.+.004*sin(time*1.45);
-      p.y+=.004*sin(time*.92)+.00042*sin(seed.x*6.+time);
+      p.y+=.0025*sin(time*.92)+.00042*sin(seed.x*6.+time);
       float center=mix(.39,.44,smoothstep(500.,950.,size.x));
-      if(size.y<581. && size.x>size.y)center=.385;
+      if(size.x>900.)center-=min(20.,size.y*.021)/size.y;
+      if(size.y<581. && size.x>size.y)center=.38;
       p=p*height+vec2(size.x*.5,size.y*center-height*.348);
       p+=(mouse-size*.5)*.011*(1.+.25*(seed.z-.5))*force;
       vec2 delta=p-mouse;
@@ -326,7 +329,9 @@ function pointRenderer(canvas,photo){
     ratio=Math.min(devicePixelRatio,w<=600?1.3:1.5);
     canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
     gl.viewport(0,0,canvas.width,canvas.height);
-    height=Math.min(h*(w<=600?.71:.78),w*1.24);
+    const portraitScale=w<=600 ? .71 : .78;
+    const compactLandscape=h<581 && w>h;
+    height=Math.min(h*portraitScale*(compactLandscape ? .9 : 1),w*1.24);
     gl.uniform2f(u.size,w,h);gl.uniform1f(u.height,height);
   }
   resize();

@@ -471,7 +471,7 @@ nav .logo{font:820 clamp(13px,1.1vw,20px) Inter;letter-spacing:-.035em}
   .tree-panel{top:max(60px,8svh)}
 }
 @media(max-width:900px) and (orientation:landscape) and (max-height:580px){
-  .hero{min-height:356px;--center:62%;--width:min(80vw,120svh)}
+  .hero{min-height:356px;--center:63%;--width:min(80vw,120svh)}
   .hero .role{font-size:15px;gap:6px}
   .hero .actions a{font-size:13px;padding-inline:14px}
   .open .links{display:grid;grid-template-columns:1fr 1fr;align-content:safe center}
@@ -488,3 +488,12 @@ nav .logo{font:820 clamp(13px,1.1vw,20px) Inter;letter-spacing:-.035em}
 @keyframes skill-pulse{0%{transform:scale(.65) rotate(-20deg)}55%{transform:scale(1.08);border-color:var(--accent)}100%{transform:none}}
 @keyframes photo-settle{from{transform:scale(1.08)}to{transform:none}}
 @keyframes turn-mark{from{transform:perspective(320px) rotateY(-70deg)}to{transform:none}}
+@media(min-width:901px) and (min-height:621px){
+  #fallback{top:calc(13% - min(20px,2.1svh))}
+  .statement{top:40.5%}
+  .statement span{width:clamp(26%,calc(47% - 22svh),32%)}
+  .role{top:calc(var(--size)*.52 + min(8px,1svh))}
+}
+@media(orientation:landscape) and (max-height:580px){
+  #fallback{height:70%;top:13%}
+}
