@@ -1,0 +1,26 @@
+from flask import Flask, abort, send_from_directory
+
+app = Flask(__name__, static_folder=None)
+
+ASSETS = {
+    "gsap.min.js", "ScrollTrigger.min.js", "motion.js", "site.js", "style.css", "sculpture.js", "Krushna-Narwade.pdf",
+    "insurereminder.png", "dashboard.webp", "portrait.webp", "chrome.webp",
+    "inter.woff2", "space-grotesk.woff2", "jetbrains-mono.woff2",
+    "inter-LICENSE.txt", "space-grotesk-LICENSE.txt", "jetbrains-mono-LICENSE.txt",
+}
+
+
+@app.get("/")
+def home():
+    return send_from_directory(app.root_path, "index.html")
+
+
+@app.get("/<asset>")
+def public_asset(asset):
+    if asset not in ASSETS:
+        abort(404)
+    return send_from_directory(app.root_path, asset)
+
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=8000, debug=False)

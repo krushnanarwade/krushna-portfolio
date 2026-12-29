@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Krushna Narwade | Python &amp; Full-Stack Developer in Pune</title>
+<meta name="description" content="Krushna Narwade builds Python web apps, custom CRMs and tools that turn spreadsheets into daily workflows. Try the insurance renewal demo.">
+<link rel="preload" href="portrait.webp" as="image">
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>try{if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.knFilm&&localStorage.knStill!=='1'){document.documentElement.classList.add('boot');setTimeout(()=>document.documentElement.classList.remove('boot'),3000)}}catch{}</script>
+<script defer src="gsap.min.js"></script>
+<script src="site.js" defer></script>
+<link rel="icon" href="data:,"></head>
+<body id="top">
+
+<a class="skip" href="#work">Skip to work</a>
+<header><nav class="wrap"><a class="logo" href="#top">Krushna Narwade</a>
+<div class="links" id="links"><a href="#top" aria-current="location">Home</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#contact">Contact</a></div>
+<button id="commands" aria-label="Ctrl K – Open commands">Ctrl K</button>
+<button id="menu" aria-controls="links" aria-expanded="false">Menu</button></nav></header>
+<main>
+<svg class="filters" aria-hidden="true" width="0" height="0"><filter id="ripple" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".008 .029" numOctaves="1" result="noise"/>
+<feDisplacementMap in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<div class="hero">
+<canvas id="portrait" aria-hidden="true"></canvas>
+<img id="fallback" src="portrait.webp" alt="Krushna Narwade" fetchpriority="high">
+<div id="art" aria-hidden="true" hidden><canvas></canvas></div>
+<div class="kinetic" aria-hidden="true"><div id="pivot"><div></div></div><div id="name">KRUSHNA</div></div>
+<div class="billboard">
+<h1 aria-label="Krushna Narwade Portfolio"><span id="folio" aria-hidden="true">PORTFOLIO</span></h1>
+<div class="role"><div><strong>Python Full Stack</strong> <em>Developer</em></div>
+<div class="actions"><a href="#work" aria-label="View My Work">↗</a><a href="#contact">Contact</a></div></div>
+</div>
+<button id="skipFilm" hidden>Skip Intro ↗</button>
+<button id="replay">↻ Replay animation</button>
+</div>
+<section id="about"><div class="wrap project">
+<div><div class="index">01 / About me</div><h2>Hi, I'm Krushna.</h2>
+<p>Available for freelance work · Pune, India</p><p>I build web applications that turn complex workflows into simple experiences.</p><p>I'm a full-stack developer based in Pune. I build booking platforms, customer management tools and dashboards with Python, React and Node.js.</p>
+<p>I start with the work people repeat every day, like checking policy dates or approving bookings, and design around the decisions they need to make.</p><a href="https://www.linkedin.com/in/krushna-narwade">LinkedIn ↗</a><div class="buttons"><a class="outline" href="Krushna-Narwade.pdf" download>Download Resume ↓</a><a href="#services">Services ↘</a></div></div>
+<figure><img loading="lazy" src="portrait.webp" width="864" height="747" alt="Krushna Narwade"></figure>
+</div>
+</section><section id="skills"><div class="wrap"><div class="index">02 / Skills</div><h2>My toolkit</h2><div class="orbit"><svg viewBox="0 0 64 40" width="52" aria-hidden="true"><path d="M4 3V37 M28 3L6 20L28 37V3L59 37V3" stroke="currentColor" fill="none" stroke-width="6" stroke-linejoin="bevel"/></svg><ul><li tabindex="0" style="--i:0"><b>&lt;/&gt;</b><strong>Frontend</strong>JavaScript · React · TypeScript<small>TurfHub booking interface</small></li><li tabindex="0" style="--i:1"><b>{}</b><strong>Backend</strong>Python · Flask · Node.js · Express · REST APIs<small>InsureReminder and TurfHub APIs</small></li><li tabindex="0" style="--i:2"><b>SQL</b><strong>Database</strong>SQL · SQLite · MySQL · MongoDB<small>SQLite billing records for hotel staff</small></li><li tabindex="0" style="--i:3"><b>☁</b><strong>Cloud</strong>AWS · Firebase · Render<small>TurfHub authentication and deployment</small></li><li tabindex="0" style="--i:4"><b>AI</b><strong>AI & analytics</strong>NLP · Tesseract OCR<small>Résumé analysis and policy imports</small></li><li tabindex="0" style="--i:5"><b>>_</b><strong>Developer tools</strong>Git · Docker · pytest<small>TurfHub workflow tests with pytest</small></li></ul></div></div></section>
+<section id="work"><div class="wrap">
+<div class="index">03 / Selected work</div>
+<div class="project">
+<div><h2>InsureReminder</h2><p>A renewal CRM for insurance agents. It brings expiring policies into one queue so an agent can decide who to call next and prepare a reminder in the customer's language.</p>
+<details><summary>Case study</summary><p>When policy dates are scattered across scans and spreadsheets, agents can miss renewals. I use OCR to bring those records into a queue that connects each deadline to a follow-up.</p><ul><li>Review scanned policies and spreadsheet imports</li><li>Preview English, Hindi and Marathi messages</li><li>Track follow-ups and preserve renewal history</li></ul></details>
+<div class="tags"><span>Python</span><span>Flask</span><span>SQLite</span><span>Tesseract OCR</span></div>
+<div class="buttons"><a class="button" href="#demo">Try the demo ↓</a><a class="text" href="insurereminder.png">Full screenshot ↗</a></div></div>
+<a class="shot" href="insurereminder.png"><img loading="lazy" width="1440" height="1660" src="dashboard.webp" alt="InsureReminder dashboard with a chart of pending contacts and a renewal queue"></a>
+</div>
+<div id="demo">
+<div class="line"><h3>Try the contact queue</h3><button id="reset">Reset demo ↺</button></div>
+<p>Fictional records. No messages are sent.</p>
+<div class="demo"><div><div id="status" aria-live="polite"></div><div id="rows"></div></div>
+<div class="message"><label>Reminder language <select id="lang"><option value="en">English</option><option value="hi">Hindi</option><option value="mr">Marathi</option></select></label>
+<p id="copy" aria-live="polite"></p><button class="button" id="mark">Mark contacted</button></div></div>
+</div>
+<div class="cards projects">
+<article><b>02 / BOOKING PLATFORM</b><h3>TurfHub</h3><p>Players browse available slots and book a turf. Owners review requests, and role-based permissions separate customer, owner and admin actions.</p>
+<details><summary>Case study</summary><p>I built the booking and approval API with Express, added Google and phone sign-in through Firebase, and used JWT sessions. I tested the workflow with pytest and TypeScript checks and deployed to Render.</p></details>
+<div class="tags"><span>React</span><span>TypeScript</span><span>Express</span><span>Firebase</span></div></article>
+<article><b>03 / HOSPITALITY</b><h3>Hotel Management System</h3><p>Hotel and restaurant staff can manage orders, billing and customer records in one Flask application.</p>
+<details><summary>Case study</summary><p>I designed a normalized SQLite database and wrote SQL queries to create, retrieve, update and delete records.</p></details>
+<div class="tags"><span>Python</span><span>Flask</span><span>SQLite</span></div></article>
+<article><b>04 / AI &amp; LANGUAGE</b><h3>AI Resume Analysis Tool</h3><p>Job seekers get an estimated applicant tracking system score and personalized suggestions for improving their résumé.</p><details><summary>Case study</summary><p>A score alone leaves applicants guessing what to change. The tool pairs its NLP-based estimate with suggestions tailored to each résumé.</p></details>
+<div class="tags"><span>Python</span><span>NLP</span></div></article>
+</div></div></section>
+<section id="services"><div class="wrap"><div class="index">04 / Services</div><h2>What I can build for you</h2>
+<div class="cards"><div><b>01</b><h3>Custom CRMs</h3><p>Keep customers, conversations and next steps together. Give your team a daily queue that reflects how you handle leads.</p></div>
+<div><b>02</b><h3>Document processing</h3><p>Extract fields from scans and spreadsheets, flag missing data and review corrections before importing.</p></div>
+<div><b>03</b><h3>Reporting tools</h3><p>Turn raw records into searchable dashboards and Excel reports for your weekly review.</p></div></div></div></section>
+
+<section id="experience"><div class="wrap journey"><h3>Experience &amp; education</h3>
+<details open><summary>ASM Nextgen Technical Campus · Pune</summary><p>Currently pursuing a Master of Computer Applications.</p></details>
+<details><summary>XDE Studios Pvt. Ltd.</summary><p>During the Mentorship &amp; Evaluation Program at XDE Studios Pvt. Ltd., I built and deployed a web application, from the interface and backend to authentication and AI features.</p></details>
+<details><summary>VSS College · Jalna</summary><p>B.Sc. in Computer Science</p></details>
+<details><summary>Training &amp; certifications</summary><p>AWS Academy Graduate — Cloud Foundations</p>
+<p>Tata Group — GenAI Powered Data Analytics Job Simulation on Forage</p></details></div></section>
+<section id="contact"><div class="wrap"><div class="index">06 / Contact</div><h2>LET'S BUILD<br>SOMETHING GREAT.</h2>
+<div class="buttons"><a href="mailto:krushnanarwade7781@gmail.com">krushnanarwade7781@gmail.com</a><button id="copyEmail">Copy email</button><a href="https://github.com/krushnanarwade">GitHub ↗</a><a href="https://www.linkedin.com/in/krushna-narwade">LinkedIn ↗</a><a class="outline" href="Krushna-Narwade.pdf" download>Download Resume ↓</a></div>
+<p>Tell me about one repetitive task, the tools you use and what you'd like to change.</p><form id="enquiry">
+<label>Project type<select id="service"><option>Custom CRM</option><option>Booking platform</option><option>Document processing</option><option>Reporting dashboard</option><option>Other web app</option></select></label>
+<label>What would you like to build?<textarea id="task" rows="3" maxlength="700" placeholder="We currently track leads in Excel and need a shared follow-up queue."></textarea></label>
+<label>Ideal timeline (optional)<input id="timeline" maxlength="80" placeholder="For example, within a month"></label>
+<small>Your draft stays in this browser until you open your email app or copy it. You choose when to send it.</small>
+</form><div class="buttons"><a class="button" id="contactLink" href="mailto:krushnanarwade7781@gmail.com">Open email draft ↗</a><button class="text" id="brief">Copy project brief</button></div><p role="status" id="feedback"></p></div></section>
+</main><footer class="wrap"><div aria-hidden="true">KRUSHNA</div>Krushna Narwade <a href="#top">Back to top ↑</a></footer>
+<dialog aria-label="Commands"><button id="close">Close ×</button><a href="#work">View Projects</a><a class="outline" href="Krushna-Narwade.pdf" download>Download Resume ↓</a><a href="https://github.com/krushnanarwade">GitHub ↗</a><a href="https://www.linkedin.com/in/krushna-narwade">LinkedIn ↗</a><button id="copyCommand">Copy Email</button><a href="#contact">Contact Me</a><button id="motion">Toggle Motion</button><button id="alternate">View original chrome sculpture</button><output></output></dialog>
+</body></html>

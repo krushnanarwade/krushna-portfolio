@@ -1,0 +1,65 @@
+# Krushna Narwade portfolio
+
+## Render and GitHub Actions
+
+Pull requests and pushes to main run the JavaScript checks, Flask export
+and Python tests. Run `python build.py` then `python -m unittest -v` locally.
+
+For the first deployment, connect this repository in Render under New → Blueprint.
+Review render.yaml and approve the static site when ready to publish. Subsequent
+pushes to main trigger a deployment after CI passes. Pull requests only run CI.
+The Blueprint uses Render's GitHub integration and needs no deploy hook.
+
+See [ROADMAP.md](ROADMAP.md) for completed work, verification and remaining content.
+
+## Local development
+
+Use Python 3.11 or newer. In this directory run
+
+```powershell
+python -m pip install -r requirements.txt
+python app.py
+```
+
+Open http://127.0.0.1:8000/ and restart Flask after changing the asset list.
+If port 8000 already serves an earlier version, use
+`python -m flask --app app run --port 8143` and visit http://127.0.0.1:8143/.
+
+For Linux hosting, use `gunicorn app:app --bind 0.0.0.0:$PORT`.
+
+## Production and Vercel
+
+Run `python build.py` to check the public routes and copy the public files into
+`dist/`. Preview that directory with
+`python -m http.server 8144 --bind 127.0.0.1 --directory dist`.
+Open http://127.0.0.1:8144/.
+
+For a static Vercel deployment, run `npx vercel ./dist` from the project
+directory when ready. Choose Other and leave the build command empty if prompted.
+Review the preview before running `npx vercel ./dist --prod`.
+Only deploy the generated directory. The Flask app serves the same files locally.
+The enquiry form prepares an email draft or copies it locally. It has no
+submission database or automatic delivery.
+
+## Editing
+
+- Edit content in `index.html`. Register new public files in `app.py`.
+- `site.js` handles navigation, commands, the demo, forms and motion preferences.
+- `motion.js` coordinates local GSAP and ScrollTrigger scripts. `sculpture.js` uses WebGL.
+- The Ctrl K button or Ctrl/Cmd+K opens commands, including motion controls.
+- Fonts are local with their licenses. No npm install is needed to run the site.
+- Rebuild after edits. The build copies files into dist without clearing older files.
+
+
+
+## Silver portrait intro
+
+Visit the root URL in a fresh tab for the automatic six-second sequence.
+Use Replay animation below the headline to see it again. Skip Intro and Escape
+finish it immediately. Reduced motion bypasses autoplay. The Ctrl K menu also
+opens the previous chrome sculpture.
+
+The GSAP timeline and WebGL portrait live in site.js. sampleFace traces the
+silhouette of portrait.webp using coordinates at half the source resolution.
+Update that outline if replacing the photograph. Use Flask or the static HTTP
+preview for pixel sampling. Browsers may restrict canvas access on file URLs.
