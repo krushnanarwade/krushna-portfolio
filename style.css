@@ -106,8 +106,9 @@ details p{margin-top:12px}
 #enquiry small{color:var(--muted)}
 #feedback{white-space:pre-line;overflow-wrap:anywhere}
 footer{padding:14px 0 28px;overflow:hidden}
-#wordmark{display:flex;justify-content:space-between;padding:.14em .06em .1em 0;font:700 min(17vw,277px)/1 Space,sans-serif;letter-spacing:-.055em;color:transparent;-webkit-text-stroke:1px #91abc6;user-select:none}
-#wordmark span{background:linear-gradient(165deg,#b6e6ff30,#8299d20c 80%);background-clip:text;transform-origin:50% 85%}
+#wordmark{--rim:#e8f5ff;--plate:#95adc5;--shade:#405069;--edge:#abc3dd;display:block;width:100%;height:auto;user-select:none;touch-action:pan-y pinch-zoom}
+#wordmark .beam{opacity:0;pointer-events:none}
+#wordmark .trace{pointer-events:none;stroke-linejoin:round}
 .footer-links{border-top:1px solid var(--line);padding-top:18px;display:flex;align-items:center;justify-content:space-between;font-size:clamp(13px,1.15vw,17px)}
 .footer-links a{padding:10px 0}
 dialog{width:min(90%,460px);padding:22px}
@@ -425,8 +426,7 @@ nav .logo{font:820 clamp(13px,1.1vw,20px) Inter;letter-spacing:-.035em}
 [data-theme=light] :is(.tree-caption i,.milestones .current:before){background:var(--accent)}
 [data-theme=light] .milestones article:not(:last-child){border-color:var(--line)}
 [data-theme=light] :is(figure,.shot){box-shadow:0 18px 48px #223c5c26}
-[data-theme=light] #wordmark{-webkit-text-stroke-color:#476180}
-[data-theme=light] #wordmark span{background-image:linear-gradient(165deg,#255d9a23,#40568508)}
+[data-theme=light] #wordmark{--rim:#405d81;--plate:#14253f;--shade:#526e8f;--edge:#1c3353}
 @media(max-width:900px){
   [data-theme=light] .tree-panel{background:linear-gradient(var(--soft) 88%,transparent)}
 }

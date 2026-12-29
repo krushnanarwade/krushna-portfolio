@@ -144,48 +144,54 @@ motionQuery.onchange=()=>{still=motionQuery.matches;sync()};
 desktop.onchange=()=>{menu(false);sync()};
 document.addEventListener('visibilitychange',sync);
 sync();
-// Run once on entry, then let a tap or pointer restart the wave from that letter.
+// Draw the signature once per entry. The moving reflection is clipped to the lettering.
 (()=>{
   const mark=byId('wordmark');
   if(!mark.animate)return;
-  const letters=Array.from(mark.textContent,character=>{
-    const span=document.createElement('span');
-    span.textContent=character;
-    return span;
-  });
-  mark.replaceChildren(...letters);
-  let visible=false;
+  const beam=mark.querySelector('.beam');
+  const trace=mark.querySelector('.trace');
+  const plate=mark.querySelector('.plate');
+  let reflection;
   function stop(){
-    for(const letter of letters)letter.getAnimations().forEach(animation=>animation.cancel());
+    mark.getAnimations({subtree:true}).forEach(animation=>animation.cancel());
+    beam.style.opacity='';
   }
-  function wave(origin=0,enter=false){
-    if(still||document.hidden||!visible)return;
-    stop();
-    const light=root.dataset.theme==='light';
-    letters.forEach((letter,i)=>{
-      const distance=Math.abs(i-origin);
-      const lift=enter ? 7 : 12/(1+distance*.35);
-      letter.animate([
-        {transform:enter?'translateY(48%) rotate(5deg)':'none',opacity:enter?0:1,color:'transparent'},
-        {transform:'translateY(-'+lift+'%)',opacity:1,color:light?'#20598b':'#a6dcff',offset:.42},
-        {transform:'translateY(1.5%)',color:light?'#53488455':'#c6b8ff55',offset:.76},
-        {transform:'none',color:'transparent'}
-      ],{duration:enter?930:680,delay:distance*70,easing:'ease-out',fill:'backwards'});
-    });
+  function sweep(reverse=false,delay=0){
+    reflection?.cancel();
+    reflection=beam.animate([
+      {transform:'translateX(-12px)',opacity:0},
+      {opacity:1,offset:.14},
+      {opacity:1,offset:.86},
+      {transform:'translateX(1030px)',opacity:0}
+    ],{duration:1350,delay,direction:reverse?'reverse':'normal',easing:'ease-in-out'});
   }
   new IntersectionObserver(([entry])=>{
-    visible=entry.isIntersecting;
-    if(visible)wave(0,true);
-    else stop();
-  },{threshold:.18}).observe(mark);
-  for(const [i,letter] of letters.entries()){
-    letter.addEventListener('pointerenter',event=>{
-      if(event.pointerType==='mouse')wave(i);
-    });
-    letter.addEventListener('pointerdown',()=>wave(i));
-  }
+    stop();
+    if(still||document.hidden||!entry.isIntersecting)return;
+    trace.animate([
+      {strokeDasharray:'0 680',stroke:'#77ccff'},
+      {strokeDasharray:'680 680',stroke:'var(--rim)'}
+    ],{duration:1050,easing:'ease-out'});
+    plate.animate([{opacity:.08},{opacity:1}],{duration:780,delay:340,fill:'backwards'});
+    sweep(false,380);
+  },{threshold:.24}).observe(mark);
+  mark.addEventListener('pointermove',event=>{
+    if(still||event.pointerType!=='mouse')return;
+    reflection?.cancel();
+    const box=mark.getBoundingClientRect();
+    const x=(event.clientX-box.left)*768/box.width;
+    beam.style.transform='translateX('+(x+122)+'px)';
+    beam.style.opacity='1';
+  });
+  mark.addEventListener('pointerleave',()=>beam.style.opacity='');
+  mark.addEventListener('pointerdown',event=>{
+    if(still)return;
+    const box=mark.getBoundingClientRect();
+    beam.style.opacity='';
+    sweep(event.clientX>box.left+box.width/2);
+  },{passive:true});
   window.addEventListener('motionchange',()=>{if(still)stop()});
-  window.addEventListener('themechange',stop);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 })();
 const observer=new IntersectionObserver(entries=>{
   for(const {target,isIntersecting} of entries){

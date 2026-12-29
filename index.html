@@ -160,7 +160,47 @@
 </form><div class="buttons"><a class="button" id="contactLink" href="mailto:krushnanarwade7781@gmail.com">Open email draft ↗</a><button class="text" id="brief">Copy project brief</button></div><p role="status" id="feedback"></p></div></section>
 </main>
 <footer class="wrap">
-  <div id="wordmark" aria-hidden="true">KRUSHNA</div>
+  <svg id="wordmark" viewBox="0 0 768 144" aria-hidden="true" focusable="false">
+    <title>KRUSHNA</title>
+    <defs>
+      <linearGradient id="metal" x2="0" y2="1">
+        <stop stop-color="var(--rim)"/>
+        <stop offset=".45" stop-color="var(--plate)"/>
+        <stop offset=".51" stop-color="var(--shade)"/>
+        <stop offset="1" stop-color="var(--edge)"/>
+      </linearGradient>
+      <linearGradient id="prism">
+        <stop stop-color="#6a99ff" stop-opacity="0"/>
+        <stop offset=".38" stop-color="#77ccff" stop-opacity=".74"/>
+        <stop offset=".5" stop-color="#fff"/>
+        <stop offset=".53" stop-color="#edffff"/>
+        <stop offset=".64" stop-color="#b1a5ff" stop-opacity=".72"/>
+        <stop offset="1" stop-color="#9596ff" stop-opacity="0"/>
+      </linearGradient>
+      <path id="letterforms" fill-rule="evenodd" clip-rule="evenodd" d="
+        M4 22H28V60H39L72 22H103L60 71L105 122H73L39 83H28V122H4Z
+        M113 122V22H194L212 40V74L195 91H187L214 122H182L155 91H137V122Z
+        M137 44V69H183L188 64V49L183 44Z
+        M222 22H246V93L253 100H290L297 93V22H321V103L302 122H241L222 103Z
+        M330 122V100H400L405 95V88L400 83H347L330 66V39L347 22H429L417 44H359L354 49V56L359 61H412L429 78V105L412 122Z
+        M439 22H463V61H514V22H538V122H514V83H463V122H439Z
+        M549 122V22H573L626 84V22H650V122H626L573 60V122Z
+        M657 122L697 22H724L764 122H738L731 104H690L683 122Z
+        M698 83H723L710.5 50Z"/>
+      <clipPath id="metal-mask"><use href="#letterforms"/></clipPath>
+      <pattern id="grain-lines" width="4" height="4" patternUnits="userSpaceOnUse">
+        <path d="M0 1H4" stroke="var(--rim)" stroke-opacity=".14" stroke-width=".55"/>
+      </pattern>
+    </defs>
+    <use class="plate" href="#letterforms" fill="url(#metal)"/>
+    <g clip-path="url(#metal-mask)">
+      <rect width="768" height="144" fill="url(#grain-lines)"/>
+      <g transform="skewX(-20)">
+        <rect class="beam" x="-200" width="208" height="144" fill="url(#prism)"/>
+      </g>
+    </g>
+    <use class="trace" href="#letterforms" fill="none" stroke="var(--rim)" stroke-width=".65"/>
+  </svg>
   <div class="footer-links"><span>Krushna Narwade</span><a href="#top">Back to top ↑</a></div>
 </footer>
 <dialog aria-label="Commands"><button id="close">Close ×</button><a href="#work">View Projects</a><a href="https://github.com/krushnanarwade">GitHub ↗</a><a href="https://www.linkedin.com/in/krushna-narwade">LinkedIn ↗</a><button id="copyCommand">Copy Email</button><a href="#contact">Contact Me</a><button id="motion">Toggle Motion</button><button id="alternate">View original chrome sculpture</button><output></output></dialog>

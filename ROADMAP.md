@@ -2,7 +2,12 @@
 
 Hosting on Render · GitHub Actions checks main before deployment
 
-## Appearance · local update
+## Footer redesign · local update
+
+- [x] Replace the letter wave with an angular SVG signature. Trace the outline on entry and sweep a reflection across the metal on touch or mouse movement.
+- [x] Verify the design in light and dark mode on a phone-sized viewport and keep the name visible with reduced motion.
+
+## Appearance · published
 
 - [x] Add a portrait tap ripple, animated mobile navigation, skill icons, project reveals and touch feedback. Preserve native scrolling and reduced motion.
 - [x] Check portrait phone widths from 320 to 430 px and landscape at 667 and 844 px in Chrome emulation. Retain physical Android and iOS testing as an open item.

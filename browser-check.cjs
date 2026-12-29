@@ -1,4 +1,4 @@
-﻿// Serve the static export, so a missing asset cannot be masked by Flask.
+// Serve the static export, so a missing asset cannot be masked by Flask.
 const {chromium} = require('./.qa/node_modules/playwright-core');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -68,12 +68,12 @@ async function check(browser,origin,width){
   }
   if(width===390||width===1440){
     const mark=page.locator('#wordmark');
-    assert.equal(await mark.textContent(),'KRUSHNA');
+    assert.equal(await mark.locator('title').textContent(),'KRUSHNA');
     const inspectFooter=async mode=>{
       await mark.scrollIntoViewIfNeeded();
       const bounds=await mark.evaluate(el=>{
-        const letters=el.children;
-        return [letters[0].getBoundingClientRect().left,letters[6].getBoundingClientRect().right];
+        const box=el.querySelector('.plate').getBoundingClientRect();
+        return [box.left,box.right];
       });
       assert(bounds[0]>=0 && bounds[1]<=width);
       if(process.env.QA_CAPTURE)await page.locator('footer').screenshot({path:'.qa/footer-'+mode+width+'.jpg'});
@@ -81,19 +81,17 @@ async function check(browser,origin,width){
     await mark.scrollIntoViewIfNeeded();
     await page.waitForTimeout(1500);
     await inspectFooter('light');
-    const middle=mark.locator('span').nth(3);
-    await middle.evaluate(el=>{
-      window.waveStarted=false;
-      const record=()=>{window.waveStarted=el.getAnimations().length>0};
-      el.addEventListener('pointerenter',record);
-      el.addEventListener('pointerdown',record);
-    });
-    if(mobile)await middle.tap();
-    else await middle.hover();
-    assert(await page.evaluate(()=>window.waveStarted),'Expected a letter wave on pointer interaction');
+    const beam=mark.locator('.beam');
+    if(mobile){
+      await mark.tap();
+      assert(await beam.evaluate(el=>el.getAnimations().length>0),'Expected a tap sweep');
+    }else{
+      await mark.hover();
+      assert.equal(await beam.evaluate(el=>el.style.opacity),'1');
+    }
     if(process.env.QA_CAPTURE){
       await page.waitForTimeout(210);
-      await page.screenshot({clip:await page.locator('footer').boundingBox(),path:'.qa/footer-wave'+width+'.jpg'});
+      await page.screenshot({clip:await page.locator('footer').boundingBox(),path:'.qa/footer-prism'+width+'.jpg'});
     }
     const phase=()=>page.locator('.tree-caption span').first().textContent();
     const visit=async index=>{
