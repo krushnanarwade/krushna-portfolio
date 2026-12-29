@@ -45,7 +45,56 @@ async function check(browser,origin,width){
       [...document.querySelectorAll('.role a')].every(a=>a.getBoundingClientRect().right<=r.right+1);
   }));
   if(process.env.QA_CAPTURE)await page.screenshot({path:'.qa/current'+width+'.jpg'});
+  if(width===390){
+    await page.touchscreen.tap(195,310);
+    assert.equal(await page.evaluate(()=>scrollY),0);
+    await page.tap('#menu');
+    await page.tap('#links a[href="#skills"]');
+    await page.waitForFunction(()=>Math.abs(document.querySelector('#skills').getBoundingClientRect().top)<140);
+    await page.waitForSelector('.orbit li.enter');
+    if(process.env.QA_CAPTURE){
+      await page.waitForTimeout(900);
+      await page.screenshot({path:'.qa/mobile-skills.jpg'});
+    }
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  }
+  const toggle=page.getByRole('button',{name:'Switch to light mode'});
+  await toggle.click();
+  assert(await page.getByRole('button',{name:'Switch to dark mode'}).isVisible());
+  assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
+  if(process.env.QA_CAPTURE){
+    await page.waitForTimeout(300);
+    await page.screenshot({path:'.qa/light'+width+'.jpg'});
+  }
   if(width===390||width===1440){
+    const mark=page.locator('#wordmark');
+    assert.equal(await mark.textContent(),'KRUSHNA');
+    const inspectFooter=async mode=>{
+      await mark.scrollIntoViewIfNeeded();
+      const bounds=await mark.evaluate(el=>{
+        const letters=el.children;
+        return [letters[0].getBoundingClientRect().left,letters[6].getBoundingClientRect().right];
+      });
+      assert(bounds[0]>=0 && bounds[1]<=width);
+      if(process.env.QA_CAPTURE)await page.locator('footer').screenshot({path:'.qa/footer-'+mode+width+'.jpg'});
+    };
+    await mark.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1500);
+    await inspectFooter('light');
+    const middle=mark.locator('span').nth(3);
+    await middle.evaluate(el=>{
+      window.waveStarted=false;
+      const record=()=>{window.waveStarted=el.getAnimations().length>0};
+      el.addEventListener('pointerenter',record);
+      el.addEventListener('pointerdown',record);
+    });
+    if(mobile)await middle.tap();
+    else await middle.hover();
+    assert(await page.evaluate(()=>window.waveStarted),'Expected a letter wave on pointer interaction');
+    if(process.env.QA_CAPTURE){
+      await page.waitForTimeout(210);
+      await page.screenshot({clip:await page.locator('footer').boundingBox(),path:'.qa/footer-wave'+width+'.jpg'});
+    }
     const phase=()=>page.locator('.tree-caption span').first().textContent();
     const visit=async index=>{
       await page.locator('.milestones article').nth(index).evaluate(el=>{
@@ -66,12 +115,13 @@ async function check(browser,origin,width){
     await visit(0);
     assert.equal(await phase(),start);
     await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
-  }
-  if(width===390||width===1440){
     await page.click('#replay');
     await skip.click();
     await page.reload();
     assert(await skip.isHidden());
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'light');
+    await page.getByRole('button',{name:'Switch to dark mode'}).press('Enter');
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
     await page.emulateMedia({reducedMotion:'reduce'});
     for(const id of ['about','skills','work','experience','contact','top']){
       if(mobile)await page.click('#menu');
@@ -96,6 +146,10 @@ async function check(browser,origin,width){
     const draft=new URL(await page.getAttribute('#contactLink','href'));
     assert.equal(draft.protocol,'mailto:');
     assert.match(draft.searchParams.get('body'),/Website & CRM[\s\S]+Next month/);
+    await inspectFooter('dark');
+    assert.equal(await mark.evaluate(el=>el.getAnimations({subtree:true}).length),0);
+    await page.click('footer a[href="#top"]');
+    await page.waitForFunction(()=>scrollY<2);
     if(process.env.QA_CAPTURE){
       await page.locator('#work article').first().evaluate(el=>el.scrollIntoView());
       await page.waitForTimeout(500);

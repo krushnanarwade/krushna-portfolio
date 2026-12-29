@@ -24,6 +24,22 @@ byId("brief").onclick = async () => {
   }
 };
 const root=document.documentElement;
+const themeButton=byId('theme');
+function setTheme(light){
+  root.dataset.theme=light?'light':'dark';
+  const label=light?'Switch to dark mode':'Switch to light mode';
+  themeButton.setAttribute('aria-label',label);
+  themeButton.title=label;
+  window.dispatchEvent(new Event('themechange'));
+}
+setTheme(root.dataset.theme==='light');
+themeButton.onclick=()=>{
+  setTheme(root.dataset.theme!=='light');
+  try{localStorage.knTheme=root.dataset.theme}catch{}
+};
+window.addEventListener('storage',event=>{
+  if(event.key==='knTheme')setTheme(event.newValue==='light');
+});
 const header=document.querySelector('header');
 const nav=document.querySelector('nav');
 const dialog=document.querySelector('dialog');
@@ -128,18 +144,59 @@ motionQuery.onchange=()=>{still=motionQuery.matches;sync()};
 desktop.onchange=()=>{menu(false);sync()};
 document.addEventListener('visibilitychange',sync);
 sync();
+// Run once on entry, then let a tap or pointer restart the wave from that letter.
+(()=>{
+  const mark=byId('wordmark');
+  if(!mark.animate)return;
+  const letters=Array.from(mark.textContent,character=>{
+    const span=document.createElement('span');
+    span.textContent=character;
+    return span;
+  });
+  mark.replaceChildren(...letters);
+  let visible=false;
+  function stop(){
+    for(const letter of letters)letter.getAnimations().forEach(animation=>animation.cancel());
+  }
+  function wave(origin=0,enter=false){
+    if(still||document.hidden||!visible)return;
+    stop();
+    const light=root.dataset.theme==='light';
+    letters.forEach((letter,i)=>{
+      const distance=Math.abs(i-origin);
+      const lift=enter ? 7 : 12/(1+distance*.35);
+      letter.animate([
+        {transform:enter?'translateY(48%) rotate(5deg)':'none',opacity:enter?0:1,color:'transparent'},
+        {transform:'translateY(-'+lift+'%)',opacity:1,color:light?'#20598b':'#a6dcff',offset:.42},
+        {transform:'translateY(1.5%)',color:light?'#53488455':'#c6b8ff55',offset:.76},
+        {transform:'none',color:'transparent'}
+      ],{duration:enter?930:680,delay:distance*70,easing:'ease-out',fill:'backwards'});
+    });
+  }
+  new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;
+    if(visible)wave(0,true);
+    else stop();
+  },{threshold:.18}).observe(mark);
+  for(const [i,letter] of letters.entries()){
+    letter.addEventListener('pointerenter',event=>{
+      if(event.pointerType==='mouse')wave(i);
+    });
+    letter.addEventListener('pointerdown',()=>wave(i));
+  }
+  window.addEventListener('motionchange',()=>{if(still)stop()});
+  window.addEventListener('themechange',stop);
+})();
 const observer=new IntersectionObserver(entries=>{
   for(const {target,isIntersecting} of entries){
     if(target===art){target.classList.toggle('paused',!isIntersecting);visible=isIntersecting;sync()}
     else if(target.matches('.orbit,#contact'))target.classList.toggle('paused',!isIntersecting);
-    else if(isIntersecting&&!desktop.matches&&!still){
-      target.classList.add('enter');
-      target.onanimationend=()=>target.classList.remove('enter');
-      observer.unobserve(target);
+    else if(!desktop.matches){
+      target.classList.toggle('enter',isIntersecting&&!still);
     }
   }
 });
-document.querySelectorAll('#art,#contact,.orbit,h2,.shot,.projects article,figure').forEach(el=>observer.observe(el));
+document.querySelectorAll('#art,#contact,.orbit,h2,.shot,.projects article,figure,.orbit li,#services .cards>div,.milestones article,.signature').forEach(el=>observer.observe(el));
 addEventListener('pointermove',e=>{
   if(still||!desktop.matches)return;
   pointer.x=e.clientX/innerWidth-.5;
@@ -193,7 +250,8 @@ function pointRenderer(canvas,photo){
   shader(gl.VERTEX_SHADER,`
     attribute vec3 target,seed;
     uniform vec2 size,mouse;
-    uniform float time,phase,away,height,diameter,force;
+    uniform vec3 tap;
+    uniform float time,phase,away,height,diameter,force,light;
     varying vec4 tint;
     void main(){
       float l=target.z;
@@ -203,11 +261,21 @@ function pointRenderer(canvas,photo){
       vec2 p=target.xy;
       p.x*=1.+.004*sin(time*1.45);
       p.y+=.004*sin(time*.92)+.00042*sin(seed.x*6.+time);
-      p=p*height+vec2(size.x*.5,size.y*mix(.39,.44,smoothstep(500.,950.,size.x))-height*.348);
+      float center=mix(.39,.44,smoothstep(500.,950.,size.x));
+      if(size.y<581. && size.x>size.y)center=.385;
+      p=p*height+vec2(size.x*.5,size.y*center-height*.348);
       p+=(mouse-size*.5)*.011*(1.+.25*(seed.z-.5))*force;
       vec2 delta=p-mouse;
       float radius=min(115.,height*.17);
       p+=delta*mix(.5,.105,face)*force*(1.-smoothstep(0.,radius,length(delta)));
+      // A short outward ripple on a tap, independent of portrait parallax.
+      float ripple=0.;
+      if(tap.z>=0. && tap.z<1.){
+        vec2 d=p-tap.xy;
+        float r=length(d);
+        ripple=(1.-smoothstep(0.,height*.075,abs(r-height*.52*tap.z)))*(1.-tap.z);
+        p+=d/max(1.,r)*ripple*height*.024;
+      }
       vec2 from=seed.xy*size;
       float angle=seed.z*6.283+time*.84;
       if(phase<1. && seed.z<.68){
@@ -217,7 +285,12 @@ function pointRenderer(canvas,photo){
       gl_Position=vec4((p/size*2.-1.)*vec2(1.,-1.),0.,1.);
       gl_PointSize=max(1.,diameter*(.86+.28*seed.z)*(1.-scatter*.56));
       vec3 color=mix(vec3(.73,.84,1.),vec3(1.),seed.y);
-      tint=vec4(color,mix(l*.86,.18*seed.z,scatter));
+      // On paper, place more ink in shadow areas to retain facial detail.
+      float ink=clamp(1.14-l,.14,1.)*smoothstep(0.,.10,l);
+      ink*=1.-.72*smoothstep(.50,.62,target.y);
+      float density=mix(l*.86,ink,light);
+      tint=vec4(mix(color,vec3(.025,.064,.13),light),mix(density,.18*seed.z,scatter));
+      tint.a=min(1.,tint.a+.35*ripple);
     }`);
   shader(gl.FRAGMENT_SHADER,`
     precision mediump float;
@@ -239,7 +312,7 @@ function pointRenderer(canvas,photo){
   }
   gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   const u={};
-  for(const key of ['size','mouse','time','phase','away','height','diameter','force'])u[key]=gl.getUniformLocation(program,key);
+  for(const key of ['size','mouse','time','phase','away','height','diameter','force','light','tap'])u[key]=gl.getUniformLocation(program,key);
   let count=max,ratio=1,w=0,h=0,last=0,slow=0,height=0;
   function resize(){
     w=canvas.clientWidth;h=canvas.clientHeight;
@@ -263,6 +336,8 @@ function pointRenderer(canvas,photo){
     gl.uniform1f(u.away,away);
     gl.uniform2f(u.mouse,mouse.x,mouse.y);
     gl.uniform1f(u.force,mouse.strength);
+    gl.uniform3f(u.tap,mouse.tapX||0,mouse.tapY||0,mouse.tapped?(now-mouse.tapped)/780:-1);
+    gl.uniform1f(u.light,root.dataset.theme==='light'?1:0);
     gl.drawArrays(gl.POINTS,0,count);
   },dispose(){gl.deleteBuffer(buffer);gl.useProgram(null);gl.deleteProgram(program)}};
 }
@@ -271,7 +346,7 @@ function pointRenderer(canvas,photo){
   const hero=document.querySelector('.hero'),canvas=byId('portrait'),photo=byId('fallback');
   const name=byId('name'),folio=byId('folio'),skip=byId('skipFilm'),replay=byId('replay');
   const board=hero.querySelector('.billboard'),kinetic=hero.querySelector('.kinetic');
-  const navItems=[...nav.querySelectorAll('.logo,.links a,#commands,#menu')];
+  const navItems=[...nav.querySelectorAll('.logo,.links a,#commands,#theme,#menu')];
   const details=[...hero.querySelectorAll('.role>div')];
   const phrases=[...hero.querySelectorAll('.statement span')];
   const mouse={x:0,y:0,strength:0,goal:0,speed:0};
@@ -394,6 +469,13 @@ function pointRenderer(canvas,photo){
   addEventListener('resize',()=>{fit();renderer?.resize();refresh()});
   addEventListener('motionchange',()=>{if(still&&timeline)finish();scroll();refresh()});
   addEventListener('visibilitychange',refresh);
+  addEventListener('themechange',refresh);
+  hero.addEventListener('pointerdown',e=>{
+    if(still||timeline||e.pointerType==='mouse'||e.target.closest('a,button'))return;
+    mouse.tapX=e.clientX;
+    mouse.tapY=e.clientY-hero.getBoundingClientRect().top;
+    mouse.tapped=performance.now();
+  },{passive:true});
   hero.addEventListener('pointermove',e=>{
     mouse.x=e.clientX;mouse.y=e.clientY+scrollY;mouse.goal=1;
   });

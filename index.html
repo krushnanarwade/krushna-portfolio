@@ -17,6 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="portrait.webp" as="image">
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{if(localStorage.knTheme==='light')document.documentElement.dataset.theme='light'}catch{}</script>
 <link rel="stylesheet" href="style.css">
 <script>try{if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.knFilm&&localStorage.knStill!=='1'){document.documentElement.classList.add('boot');setTimeout(()=>document.documentElement.classList.remove('boot'),3000)}}catch{}</script>
 <script defer src="gsap.min.js"></script>
@@ -28,7 +29,13 @@
 <a class="skip" href="#work">Skip to work</a>
 <header><nav class="wrap"><a class="logo" href="#top"><svg class="kn" viewBox="0 0 64 40" width="52" aria-hidden="true"><path d="M4 3V37 M28 3L6 20L28 37V3L59 37V3" stroke="currentColor" fill="none" stroke-width="6" stroke-linejoin="bevel"/></svg>Krushna Narwade</a>
 <div class="links" id="links"><a href="#top" aria-current="location">Home</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#contact">Contact</a></div>
-<button id="commands" aria-label="Ctrl K – Open commands">Ctrl K</button>
+<button id="commands" aria-label="Open commands (Ctrl K)"><span>Ctrl K</span><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14 17.5h7M17.5 14v7"/></svg></button>
+<button type="button" id="theme" aria-label="Switch to light mode" title="Switch to light mode">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
+    <path class="moon" d="M21 13a9 9 0 1 1-10-10 7.6 7.6 0 0 0 10 10Z"/>
+  </svg>
+</button>
 <button id="menu" aria-controls="links" aria-expanded="false">Menu</button></nav></header>
 <main>
 <svg class="filters" aria-hidden="true" width="0" height="0"><filter id="ripple" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
@@ -151,6 +158,10 @@
 <label>Ideal timeline (optional)<input id="timeline" maxlength="80" placeholder="For example, within a month"></label>
 <small>Your draft stays in this browser until you open your email app or copy it. You choose when to send it.</small>
 </form><div class="buttons"><a class="button" id="contactLink" href="mailto:krushnanarwade7781@gmail.com">Open email draft ↗</a><button class="text" id="brief">Copy project brief</button></div><p role="status" id="feedback"></p></div></section>
-</main><footer class="wrap"><div aria-hidden="true">KRUSHNA</div>Krushna Narwade <a href="#top">Back to top ↑</a></footer>
+</main>
+<footer class="wrap">
+  <div id="wordmark" aria-hidden="true">KRUSHNA</div>
+  <div class="footer-links"><span>Krushna Narwade</span><a href="#top">Back to top ↑</a></div>
+</footer>
 <dialog aria-label="Commands"><button id="close">Close ×</button><a href="#work">View Projects</a><a href="https://github.com/krushnanarwade">GitHub ↗</a><a href="https://www.linkedin.com/in/krushna-narwade">LinkedIn ↗</a><button id="copyCommand">Copy Email</button><a href="#contact">Contact Me</a><button id="motion">Toggle Motion</button><button id="alternate">View original chrome sculpture</button><output></output></dialog>
 </body></html>

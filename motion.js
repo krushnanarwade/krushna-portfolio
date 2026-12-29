@@ -1,19 +1,6 @@
 // Desktop choreography. The page remains usable before this script loads.
 gsap.registerPlugin(ScrollTrigger);
 let context;
-function letters(el){
-  if(!el.children.length){
-    const chars=[...el.textContent].map(char=>{
-      const part=document.createElement('i');
-      part.textContent=char;
-      part.className='glyph';
-      return part;
-    });
-    el.replaceChildren(...chars);
-  }
-  return [...el.children];
-}
-const word=letters(document.querySelector('footer div'));
 function setup(){
   const events=new AbortController();
   const listen=(el,name,fn)=>el.addEventListener(name,fn,{signal:events.signal});
@@ -33,7 +20,6 @@ function setup(){
   });
   gsap.from('.orbit',{scale:.89,rotateX:15,transformPerspective:1200,scrollTrigger:scroll('.orbit')});
   gsap.from('#contact h2',{letterSpacing:'-.11em',scrollTrigger:scroll('#contact h2')});
-  gsap.from(word,{yPercent:34,stagger:.04,scrollTrigger:scroll('footer','top bottom','max')});
   document.querySelectorAll('details').forEach(el=>listen(el,'toggle',()=>ScrollTrigger.refresh()));
 
   // A damped spring settles buttons after the pointer leaves.
@@ -78,19 +64,14 @@ function setup(){
     });
     listen(el,'pointerleave',()=>{el.style.transform='';img.style.filter=''});
   }
-  for(const glyph of [...word]){
-    listen(glyph,'pointerenter',()=>gsap.to(glyph,{y:-7,duration:.18,overwrite:'auto'}));
-    listen(glyph,'pointerleave',()=>gsap.to(glyph,{y:0,duration:.6,ease:'elastic.out(1,.45)',overwrite:'auto'}));
-  }
   return ()=>{
     events.abort();
     gsap.ticker.remove(step);
 
-    gsap.killTweensOf([...word,displacement]);
+    gsap.killTweensOf(displacement);
 
     buttons.forEach(el=>el.style.translate='');
     images.forEach(el=>{el.style.transform='';el.querySelector('img').style.filter=''});
-    [...word].forEach(el=>el.style.transform='');
   };
 }
 effects=enabled=>{

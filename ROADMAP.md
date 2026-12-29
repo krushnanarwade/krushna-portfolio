@@ -2,6 +2,15 @@
 
 Hosting on Render · GitHub Actions checks main before deployment
 
+## Appearance · local update
+
+- [x] Add a portrait tap ripple, animated mobile navigation, skill icons, project reveals and touch feedback. Preserve native scrolling and reduced motion.
+- [x] Check portrait phone widths from 320 to 430 px and landscape at 667 and 844 px in Chrome emulation. Retain physical Android and iOS testing as an open item.
+- [x] Animate the footer name on entry, hover and touch. Check both themes, reduced motion and the Back to top link.
+- [x] Add a keyboard-accessible sun and moon button to desktop and mobile navigation. Default to dark and remember the chosen mode, including on the 404 page.
+- [x] Adapt the particle portrait, timeline, intro, navigation, forms and project sections for a light background.
+- [x] Test the toggle at six widths, including preference persistence and keyboard activation.
+
 ## Portrait clarity
 
 - [x] Reserve three quarters of the particle budget for the head, preserve shadow detail and soften the transition into the shoulders.
