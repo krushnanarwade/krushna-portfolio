@@ -40,7 +40,7 @@ function setup(){
     }
     if(!springs.size)gsap.ticker.remove(step);
   }
-  const buttons=gsap.utils.toArray('.button,.actions a,.source');
+  const buttons=gsap.utils.toArray('.button,.source');
   for(const el of buttons){
     const s={el,x:0,y:0,vx:0,vy:0};
     function target(x,y){

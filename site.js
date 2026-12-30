@@ -62,28 +62,20 @@ const desktop=matchMedia('(min-width:901px)');
 let still=motionQuery.matches;
 try{still ||= localStorage.knStill==='1'}catch{}
 
-function menu(open){
-  nav.classList.toggle('open',open);
-  byId('menu').setAttribute('aria-expanded',open);
-  byId('menu').textContent=open?'Close':'Menu';
-  if(open)byId('links').firstElementChild.focus();
-  document.body.classList.toggle('locked',open);
-}
-byId('menu').onclick=()=>menu(!nav.classList.contains('open'));
-nav.addEventListener('click',e=>{if(e.target.closest('a'))menu(false)});
-nav.addEventListener('focusout',e=>{if(!nav.contains(e.relatedTarget))menu(false)});
+const shortcuts=byId('links').cloneNode(true);
+shortcuts.id='shortcuts';
+dialog.insertBefore(shortcuts,byId('close').nextSibling);
 function commands(){
-  menu(false);
+  [...shortcuts.children].forEach((link,i)=>{
+    if(anchors[i].hasAttribute('aria-current'))link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  });
   dialog.showModal();
 }
 byId('commands').onclick=commands;
 byId('close').onclick=()=>dialog.close();
 dialog.onclick=e=>{if(e.target.closest('a'))dialog.close()};
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&nav.classList.contains('open')){
-    menu(false);
-    byId('menu').focus();
-  }
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
     e.preventDefault();
     dialog.open?dialog.close():commands();
@@ -97,6 +89,10 @@ byId('copyEmail').onclick=byId('copyCommand').onclick=async()=>{
   }catch{output.textContent=email.slice(7)}
 };
 
+// Resolve the final layout before the browser computes the native anchor destination.
+document.addEventListener('click',event=>{
+  if(!desktop.matches&&event.target.closest('a[href^="#"]'))root.classList.add('anchor-layout');
+},true);
 const anchors=[...nav.querySelectorAll('a:not(.logo)')];
 function scrollState(){
   header.classList.toggle('compact',scrollY>32);
@@ -108,29 +104,48 @@ function scrollState(){
     const offset=document.querySelector(a.hash).getBoundingClientRect().top;
     if((offset<innerHeight*.4||progress>=.999)&&offset>=latest){latest=offset;current=a}
   }
-  anchors.forEach(a=>a===current?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
+  if(!current.hasAttribute('aria-current')){
+    anchors.forEach(a=>a===current?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
+  }
 }
-addEventListener('scroll',scrollState,{passive:true});
+let scrollFrame=0;
+addEventListener('scroll',()=>{
+  if(!scrollFrame)scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;scrollState()});
+},{passive:true});
 addEventListener('resize',scrollState);
-scrollState();
+if(scrollY)scrollState();
 const art=byId('art');
 let visible=false,renderArt,loading=false;
-let effects,requested=false;
-function loadEffects(){
-  if(requested)return;
-  requested=true;
-  const files=['ScrollTrigger.min.js','motion.js'];
-  function next(){
-    if(!files.length)return;
+// Share the intro request with Replay and desktop scroll effects.
+function loadScript(src){
+  return new Promise(resolve=>{
     const script=document.createElement('script');
-    script.src=files.shift();
-    script.onload=next;
+    script.src=src;
+    script.onload=()=>resolve(true);
+    script.onerror=()=>resolve(false);
     document.head.append(script);
-  }
-  next();
+  });
 }
+function animationLibrary(){
+  if(window.gsap)return Promise.resolve(true);
+  return window.introReady??=loadScript('gsap.min.js');
+}
+const nearFooter=new IntersectionObserver(([entry],observer)=>{
+  if(!entry.isIntersecting)return;
+  observer.disconnect();
+  loadScript('shoot.js').then(ok=>{if(!ok)byId('shoot').hidden=true});
+},{rootMargin:'900px 0px'});
+nearFooter.observe(byId('signature'));
+
+let effects,requested=false;
+async function loadEffects(){
+  if(requested||!desktop.matches||still)return;
+  requested=true;
+  if(await animationLibrary()&&await loadScript('ScrollTrigger.min.js'))await loadScript('motion.js');
+}
+addEventListener('scroll',loadEffects,{passive:true,once:true});
 function sync(){
-  if(window.gsap&&desktop.matches&&!still)loadEffects();
+  if(scrollY>0||(location.hash&&location.hash!=="#top"))loadEffects();
   effects?.(desktop.matches&&!still);
 
   root.classList.toggle('still',still);
@@ -154,7 +169,7 @@ byId('motion').onclick=()=>{
   sync();
 };
 motionQuery.onchange=()=>{still=motionQuery.matches;sync()};
-desktop.onchange=()=>{menu(false);sync()};
+desktop.onchange=sync;
 document.addEventListener('visibilitychange',sync);
 sync();
 // Draw the signature once per entry. The moving reflection is clipped to the lettering.
@@ -209,14 +224,15 @@ sync();
 })();
 const observer=new IntersectionObserver(entries=>{
   for(const {target,isIntersecting} of entries){
+    if(target.matches('h2,.hero,img'))target.classList.toggle('lit',isIntersecting);
     if(target===art){target.classList.toggle('paused',!isIntersecting);visible=isIntersecting;sync()}
     else if(target.matches('#contact'))target.classList.toggle('paused',!isIntersecting);
-    else if(!desktop.matches){
+    else if(!desktop.matches&&!target.matches('.hero,img')){
       target.classList.toggle('enter',isIntersecting&&!still);
     }
   }
 });
-document.querySelectorAll('#art,#contact,.feature,h2,.shot,.projects article,figure,.skill,#services .cards>div,.milestones article,.signature').forEach(el=>observer.observe(el));
+document.querySelectorAll('.hero,img.skeleton,#art,#contact,.feature,h2,.shot,.projects article,figure,.skill,#services .cards>div,.milestones article,.signature').forEach(el=>observer.observe(el));
 addEventListener('pointermove',e=>{
   if(still||!desktop.matches)return;
   pointer.x=e.clientX/innerWidth-.5;
@@ -226,15 +242,12 @@ addEventListener('pointermove',e=>{
 
 // Trace the silhouette in the coordinate system of the original 864 × 747 portrait.
 function sampleFace(image,count){
-  const surface=document.createElement('canvas');
+  const surface=byId('original');
   surface.width=864;surface.height=748;
   const ctx=surface.getContext('2d',{willReadFrequently:true});
   ctx.scale(2,2);
   ctx.clip(new Path2D('M26 374 L56 264 Q58 249 74 245 L146 220 L163 205 L146 166 Q133 164 134 131 Q134 120 145 126 L141 88 Q144 32 206 32 Q239 34 268 55 Q276 65 268 91 L265 123 Q282 115 279 136 Q276 166 264 166 L253 192 L277 217 L371 253 Q381 257 382 278 L401 374 Z'));
   ctx.drawImage(image,0,0,432,374);
-  const original=byId('original');
-  original.width=864;original.height=748;
-  original.getContext('2d').drawImage(surface,0,0);
   const pixels=ctx.getImageData(0,0,864,748).data;
   const data=new Float32Array(count*6);
   // Low-discrepancy sampling keeps coverage even when slower devices
@@ -269,7 +282,7 @@ function pointRenderer(canvas,photo){
   function shader(type,source){
     const s=gl.createShader(type);
     gl.shaderSource(s,source);gl.compileShader(s);
-    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){gl.deleteShader(s);gl.deleteProgram(program);throw Error('Portrait shader compilation failed')}
     gl.attachShader(program,s);gl.deleteShader(s);
   }
   shader(gl.VERTEX_SHADER,`
@@ -327,9 +340,10 @@ function pointRenderer(canvas,photo){
       gl_FragColor=vec4(tint.rgb,tint.a*(1.-smoothstep(.20,.49,r)));
     }`);
   gl.linkProgram(program);
-  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Portrait shader link failed');
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);throw Error('Portrait shader link failed')}
   gl.useProgram(program);
-  const max=innerWidth<=600?9000:navigator.hardwareConcurrency>=12?36000:24000;
+  const modest=navigator.hardwareConcurrency<=4||navigator.deviceMemory<=4;
+  const max=innerWidth<=600?9000:modest?18000:navigator.hardwareConcurrency>=12?36000:24000;
   const buffer=gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   gl.bufferData(gl.ARRAY_BUFFER,sampleFace(photo,max),gl.STATIC_DRAW);
@@ -342,9 +356,10 @@ function pointRenderer(canvas,photo){
   for(const key of ['size','mouse','time','phase','away','height','diameter','force','light','tap'])u[key]=gl.getUniformLocation(program,key);
   let count=max,ratio=1,w=0,h=0,last=0,slow=0,height=0;
   function resize(){
+    if(w===canvas.clientWidth&&h===canvas.clientHeight&&ratio===Math.min(devicePixelRatio,w<=600?1.3:1.5,modest?1.15:1.5))return;
     w=canvas.clientWidth;h=canvas.clientHeight;
     count=w<=600?Math.min(9800,max):max;
-    ratio=Math.min(devicePixelRatio,w<=600?1.3:1.5);
+    ratio=Math.min(devicePixelRatio,w<=600?1.3:1.5,modest?1.15:1.5);
     canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
     gl.viewport(0,0,canvas.width,canvas.height);
     const portraitScale=w<=600 ? .71 : .78;
@@ -358,9 +373,14 @@ function pointRenderer(canvas,photo){
     gl.uniform2f(u.size,w,h);gl.uniform1f(u.height,height);
   }
   resize();
-  return {resize,draw(now,phase,away,mouse){
-    if(now-last>28&&now-last<130&&++slow>=18){
-      count=Math.max(w<=600?8000:Math.min(max,15000),Math.floor(count*.8));slow=0;
+  return {resize,draw(now,phase,away,mouse,active){
+    if(active&&now-last<130)slow=Math.max(0,slow+(now-last>28?1:-1));
+    if(slow>=18){
+      count=Math.max(w<=600?7400:Math.min(max,14000),Math.floor(count*.84));slow=0;
+      if(ratio>1){
+        ratio=1;canvas.width=w;canvas.height=h;
+        gl.viewport(0,0,w,h);
+      }
     }
     last=now;
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -380,14 +400,18 @@ function pointRenderer(canvas,photo){
   const hero=document.querySelector('.hero'),canvas=byId('portrait'),photo=byId('fallback');
   const name=byId('name'),folio=byId('folio'),skip=byId('skipFilm'),replay=byId('replay');
   const board=hero.querySelector('.billboard'),kinetic=hero.querySelector('.kinetic');
-  const navItems=[...nav.querySelectorAll('.logo,.links a,#commands,#theme,#menu')];
+  const navItems=[...nav.querySelectorAll('.logo,.links a,#commands,#theme')];
   const details=[...hero.querySelectorAll('.role>div')];
   const phrases=[...hero.querySelectorAll('.statement span')];
   const reveal=byId('reveal');
-  let hoverTimer;
+  let hoverTimer,photoVisible=false;
+  canvas.addEventListener('transitionend',event=>{
+    if(event.propertyName==='opacity'&&reveal.getAttribute('aria-pressed')==='true')photoVisible=true;
+  });
   function showPhoto(show){
     clearTimeout(hoverTimer);
     reveal.setAttribute('aria-pressed',show);
+    if(!show&&photoVisible){photoVisible=false;if(inView)refresh()}
   }
   reveal.onpointerenter=e=>{
     if(e.pointerType==='mouse')hoverTimer=setTimeout(()=>showPhoto(true),520);
@@ -398,7 +422,9 @@ function pointRenderer(canvas,photo){
   reveal.onkeydown=e=>{if(e.key==='Escape')showPhoto(false)};
   const mouse={x:0,y:0,strength:0,goal:0,speed:0};
   const state={phase:1};
-  let renderer,frame,timeline,timeout,inView=true,ready=false,away=0,failed=false;
+  let renderer,frame,timeline,inView=false,ready=false,away=0,failed=false;
+  let lastDraw=0;
+  const statement=hero.querySelector('.statement');
   const split=el=>{
     const chars=[...el.textContent].map(c=>{const b=document.createElement('b');b.textContent=c;return b});
     el.replaceChildren(...chars);
@@ -413,13 +439,19 @@ function pointRenderer(canvas,photo){
   function tick(now){
     mouse.speed=(mouse.speed+(mouse.goal-mouse.strength)*.1)*.72;
     mouse.strength+=mouse.speed;
-    renderer.draw(now,state.phase,away,mouse);
+    // Keep motion fluid under input, limit idle GPU work to 30 draws per second.
+    const active=!!timeline||mouse.strength>.01||now-mouse.tapped<800||away>0;
+    if(away===1||photoVisible)return;
+    if(active||now-lastDraw>=32||!lastDraw){
+      renderer.draw(now,state.phase,away,mouse,active);
+      lastDraw=now;
+    }
     frame=requestAnimationFrame(tick);
   }
   function refresh(){
     cancelAnimationFrame(frame);
-    if(!inView)showPhoto(false);
-    if(!ready||!inView||document.hidden||!art.hidden)return;
+    if(!inView&&reveal.getAttribute('aria-pressed')==='true')showPhoto(false);
+    if(!ready||!inView||document.hidden||!art.hidden||root.classList.contains('boot'))return;
     // Build buffers just before the particle reveal, after the opening text.
     if(timeline && timeline.time()<2.6)return;
     if(!renderer&&!failed&&(!still||timeline)){
@@ -434,22 +466,25 @@ function pointRenderer(canvas,photo){
     else tick(performance.now());
   }
   function scroll(){
-    if(scrollY>8&&timeline)finish();
-    away=still?0:Math.min(1,scrollY/(hero.offsetHeight*.78));
+    if(scrollY>8&&(timeline||root.classList.contains('boot')))return finish();
+    const next=still||!scrollY?0:Math.min(1,scrollY/(hero.offsetHeight*.78));
+    if(away===next&&!timeline)return;
+    const resume=away===1&&next<1;
+    away=next;
+    if(resume)refresh();
     board.style.opacity=1-away;
-    hero.querySelector('.statement').style.opacity=1-away;
+    statement.style.opacity=1-away;
     if(!timeline)canvas.style.opacity=1-away;
   }
   function finish(){
-    clearTimeout(timeout);
     timeline?.kill();timeline=null;
     hero.classList.remove('playing');
     if(window.gsap)gsap.set([header,...navItems,...details,...phrases,...source,...destination,byId('pivot'),byId('pivot').firstElementChild,folio,name,canvas,photo,board],{clearProps:'transform,opacity,visibility,clipPath'});
     kinetic.style.visibility='hidden';
-    skip.hidden=true;replay.hidden=!window.gsap;
+    skip.hidden=true;replay.hidden=false;
     state.phase=1;
     root.classList.remove('boot');
-    scroll();refresh();
+    away=-1;scroll();refresh();
   }
   function play(){
     if(!window.gsap)return finish();
@@ -463,17 +498,21 @@ function pointRenderer(canvas,photo){
     const center=hero.clientWidth/2;
     const rise=hero.clientHeight*.5-board.offsetTop;
     const font=parseFloat(getComputedStyle(folio).fontSize);
-    const tl=timeline=gsap.timeline({defaults:{ease:'power3.inOut'},onComplete:finish});
-    timeout=setTimeout(finish,7400);
+    // Measure the full line before GSAP mutates any letter styles.
+    const sourceBoxes=source.map(el=>el.getBoundingClientRect());
+    const widthChange=folio.offsetWidth-name.offsetWidth;
+    // Delay tween setup until its cue. Hidden starting frames prevent flashes.
+    const tl=timeline=gsap.timeline({defaults:{ease:'power3.inOut',immediateRender:false},onComplete:finish});
+
     state.phase=0;
-    gsap.set(destination,{opacity:0});
+    for(const el of [header,...navItems,...source,...destination,...details,...phrases,canvas,photo,dot,bar])el.style.opacity='0';
     tl.fromTo('.film-meter div',{scaleX:0},{scaleX:1,duration:6,ease:'none'},0)
       .set(board,{y:rise,scale:.79},0)
       .set(name,{scale:.79},0)
       .fromTo(dot,{y:-font*.52,opacity:0,scale:.08},{y:0,opacity:1,scale:1,duration:.44,ease:'power2.in'},0)
       .to(dot,{scaleX:1.38,scaleY:.62,duration:.09},.44)
       .to(dot,{scale:1,duration:.23,ease:'back.out(2)'},.53)
-      .fromTo(bar,{scaleY:0},{scaleY:1,duration:.31,ease:'back.out(1.7)'},.7)
+      .fromTo(bar,{opacity:1,scaleY:0},{opacity:1,scaleY:1,duration:.31,ease:'back.out(1.7)'},.7)
       .to(bar,{opacity:.08,duration:.075,repeat:1,yoyo:true},.94)
       .to(bar,{rotation:-63,duration:.32},.99)
       .to(bar,{rotation:91,duration:.6},1.4)
@@ -488,7 +527,7 @@ function pointRenderer(canvas,photo){
       .fromTo(phrases,{opacity:0},{opacity:1,duration:.55,stagger:.15},5.22)
       .to(state,{phase:1,duration:2.22,ease:'none'},3.65);
     for(const [i,el] of source.entries()){
-      const rect=el.getBoundingClientRect();
+      const rect=sourceBoxes[i];
       const left=i<3;
       const delay=[.17,.08,0,.27,.34,.41,.48][i];
       tl.fromTo(el,{x:(center-rect.left-rect.width/2)/.79,y:font*.13,scale:.26,rotation:left?-102:90,
@@ -496,9 +535,9 @@ function pointRenderer(canvas,photo){
         {x:0,y:0,scale:1,rotation:0,opacity:1,duration:.62,ease:'back.out(1.36)'},1.21+delay);
       tl.to(el,{yPercent:-58,rotation:-12,clipPath:'inset(100% 0% 0%)',opacity:0,duration:.24},2.4+i*.079);
     }
-    const oldWidth=name.offsetWidth;
+
     for(const [i,el] of destination.entries()){
-      const shift=(.5-i/8)*(folio.offsetWidth-oldWidth);
+      const shift=(.5-i/8)*widthChange;
       tl.fromTo(el,{x:shift,yPercent:48,rotation:13,opacity:0,clipPath:'inset(0% 0% 100%)'},
         {x:0,yPercent:0,rotation:0,opacity:1,clipPath:'inset(0% 0% 0%)',duration:.26,ease:'power2.out'},2.43+i*.076);
     }
@@ -506,8 +545,19 @@ function pointRenderer(canvas,photo){
     root.classList.remove('boot');
     refresh();
   }
+  // Hand over the boot shortcut without depending on GSAP's network timing.
+  if(window.endBoot){
+    window.endBoot(true);
+    delete window.endBoot;
+  }
   skip.onclick=finish;
-  replay.onclick=()=>{window.scrollTo({top:0,behavior:'instant'});play()};
+  replay.onclick=async()=>{
+    if(timeline||replay.disabled)return;
+    replay.disabled=true;
+    const loaded=await animationLibrary();
+    replay.disabled=false;
+    if(loaded&&!timeline){window.scrollTo({top:0,behavior:'instant'});play()}
+  };
   byId('alternate').onclick=()=>{
     dialog.close();finish();window.scrollTo({top:0,behavior:'instant'});
     art.hidden=!art.hidden;
@@ -515,11 +565,11 @@ function pointRenderer(canvas,photo){
     byId('alternate').textContent=art.hidden?'View original chrome sculpture':'Show particle portrait';
     refresh();
   };
-  addEventListener('keydown',e=>{if(timeline&&['Escape','Tab'].includes(e.key))finish()});
+  addEventListener('keydown',e=>{if((timeline||root.classList.contains('boot'))&&['Escape','Tab'].includes(e.key))finish()});
   addEventListener('scroll',scroll,{passive:true});
   addEventListener('resize',()=>{fit();renderer?.resize();refresh()});
   addEventListener('motionchange',()=>{if(still&&timeline)finish();scroll();refresh()});
-  addEventListener('visibilitychange',refresh);
+  document.addEventListener('visibilitychange',refresh);
   addEventListener('themechange',refresh);
   hero.addEventListener('pointerdown',e=>{
     if(still||timeline||e.pointerType==='mouse'||e.target.closest('a,button'))return;
@@ -540,9 +590,18 @@ function pointRenderer(canvas,photo){
   canvas.addEventListener('webglcontextrestored',()=>{failed=false;refresh()});
   addEventListener('pagehide',()=>{cancelAnimationFrame(frame);renderer?.dispose();renderer=null});
   addEventListener('pageshow',refresh);
-  photo.decode().then(()=>{ready=true;refresh()}).catch(()=>{});
-  fit();document.fonts.ready.then(fit);
+  photo.decode().then(()=>{
+    // Let a cached visit paint the real fallback before compiling WebGL.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ready=true;refresh()}));
+  }).catch(()=>{});
+  // Read layout after the first paint, once the hero font is available.
+  document.fonts.load('900 1em Inter').then(()=>requestAnimationFrame(fit)).catch(()=>requestAnimationFrame(fit));
   const auto=root.classList.contains('boot')&&!still&&!scrollY;
-  try{sessionStorage.knFilm='1'}catch{}
-  if(auto)play();else finish();
+  if(auto){
+    animationLibrary().then(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(!root.classList.contains('boot'))return;
+      root.classList.remove('boot');
+      if(ok&&!still&&!scrollY)play();else finish();
+    })));
+  }else finish();
 })();

@@ -29,7 +29,7 @@ async function check(browser,origin,width){
   let releaseImage;
   if(width===768){
     const gate=new Promise(resolve=>{releaseImage=resolve});
-    await page.route('**/foodhub.jpg',async route=>{await gate;await route.continue()});
+    await page.route('**/foodhub-*.webp',async route=>{await gate;await route.continue()});
   }
   await page.goto(origin,{waitUntil:'domcontentloaded'});
   const skip=page.locator('#skipFilm');
@@ -42,17 +42,30 @@ async function check(browser,origin,width){
   }
   await page.locator('#replay').waitFor();
   assert.equal(await page.locator('#folio').textContent(),'PORTFOLIO');
-  assert.equal(await page.locator('.actions a[download]').count(),1);
+  assert.equal(await page.locator('.actions a').count(),1);
+  assert.equal(await page.locator('.actions a').getAttribute('href'),'#contact');
+  assert.equal(await page.locator('footer .copyright').innerText(),'© '+new Date().getFullYear()+' Krushna Narwade. All rights reserved.');
+  assert.equal(await page.locator('footer .copyright :is(button,a)').count(),0);
+  assert.equal(await page.locator('#commands').innerText(),'Menu');
+  assert.equal(await page.locator('#menu').count(),0);
+  assert(!await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.endsWith('/shoot.js'))));
   assert.equal(await page.locator('#demo').count(),0);
-  assert(await page.locator('.actions a[href="#work"]').isVisible());
+  assert.equal(await page.locator('#bugs,#playground,script[src="game.js"]').count(),0);
+  assert.equal(await page.locator('#signature #court').count(),1);
+  assert(await page.locator('.actions a[href="#contact"]').isVisible());
   assert(await page.evaluate(()=>{
     const r=document.querySelector('.role').getBoundingClientRect();
     return document.body.scrollWidth<=innerWidth && r.bottom<=innerHeight &&
       [...document.querySelectorAll('.role a')].every(a=>a.getBoundingClientRect().right<=r.right+1);
   }));
   if(process.env.QA_CAPTURE)await page.screenshot({path:'.qa/current'+width+'.jpg'});
+  if(width===360){
+    await page.click('.actions a');
+    await page.waitForFunction(()=>Math.abs(document.querySelector('#contact').getBoundingClientRect().top-96)<4);
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  }
   if(width===768){
-    const shot=page.locator('img[src="foodhub.jpg"]');
+    const shot=page.locator('img[src="foodhub-1200.webp"]');
     await shot.scrollIntoViewIfNeeded();
     const before=await shot.boundingBox();
     assert(await shot.evaluate(el=>el.classList.contains('skeleton')&&getComputedStyle(el).animationName==='none'));
@@ -67,8 +80,8 @@ async function check(browser,origin,width){
     await page.touchscreen.tap(195,310);
     assert.equal(await page.evaluate(()=>scrollY),0);
     assert.equal(await page.getAttribute('#reveal','aria-pressed'),'true');
-    await page.tap('#menu');
-    await page.tap('#links a[href="#skills"]');
+    await page.tap('#commands');
+    await page.tap('#shortcuts a[href="#skills"]');
     await page.waitForFunction(()=>Math.abs(document.querySelector('#skills').getBoundingClientRect().top)<140);
     await page.waitForSelector('.skill.enter');
     if(process.env.QA_CAPTURE){
@@ -140,12 +153,25 @@ async function check(browser,origin,width){
     await page.getByRole('button',{name:'Switch to dark mode'}).press('Enter');
     assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
     await page.emulateMedia({reducedMotion:'reduce'});
-    for(const id of ['about','skills','work','experience','playground','contact','top']){
-      if(mobile)await page.click('#menu');
-      await page.click('#links a[href="#'+id+'"]');
-      await page.waitForFunction(id=>Math.abs(document.getElementById(id).getBoundingClientRect().top)<150,id);
+    for(const key of ['Control+k','Meta+k']){
+      await page.keyboard.press(key);
+      assert(await page.locator('dialog').isVisible());
+      await page.keyboard.press('Escape');
+      await page.locator('dialog').waitFor({state:'hidden'});
     }
-    const [download]=await Promise.all([page.waitForEvent('download'),page.click('.actions a[download]')]);
+    await page.click('#commands');
+    await page.click('#close');
+    await page.click('.actions a');
+    await page.waitForFunction(()=>Math.abs(document.querySelector('#contact').getBoundingClientRect().top)<150);
+    for(const id of ['about','skills','work','experience','contact','signature','top']){
+      if(mobile)await page.click('#commands');
+      await page.click((mobile?'#shortcuts':'#links')+' a[href="#'+id+'"]');
+      await page.waitForFunction(id=>{
+        const top=document.getElementById(id).getBoundingClientRect().top;
+        return id==='signature'?top>=0&&top<innerHeight:Math.abs(top)<150;
+      },id);
+    }
+    const [download]=await Promise.all([page.waitForEvent('download'),page.click('#about a[download]')]);
     assert.equal(download.suggestedFilename(),'Krushna-Narwade.pdf');
     assert.equal(fs.readFileSync(await download.path()).subarray(0,5).toString(),'%PDF-');
     for(const row of await page.locator('#work details').all()){
@@ -160,15 +186,6 @@ async function check(browser,origin,width){
     assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
     await page.locator('.skill button').nth(1).click();
     assert.equal(await page.getAttribute('[aria-controls=tools2]','aria-expanded'),'true');
-    await page.locator('#bugs').evaluate(el=>el.scrollIntoView({block:'center'}));
-    await page.click('#play');
-    await page.keyboard.press('ArrowLeft');
-    await page.waitForFunction(()=>/Score [1-9]/.test(document.querySelector('#score').textContent));
-    await page.click('#play');
-    assert.equal(await page.getAttribute('#bugs','data-state'),'paused');
-    await page.click('#restart');
-    await page.click('#exit');
-    assert.equal(await page.getAttribute('#bugs','data-state'),'idle');
     await page.click('.draft summary');
     await page.fill('#task','Website & CRM');
     await page.fill('#timeline','Next month');
@@ -190,7 +207,7 @@ async function check(browser,origin,width){
     assert.equal(await page.locator('#baskets').textContent(),'0/7');
     await inspectFooter('dark');
     assert.equal(await mark.evaluate(el=>el.getAnimations({subtree:true}).length),0);
-    await page.click('.footer-links a[href="#top"]');
+    await page.click('nav .logo');
     await page.waitForFunction(()=>scrollY<2);
     if(process.env.QA_CAPTURE){
       await page.locator('#work article').first().evaluate(el=>el.scrollIntoView());

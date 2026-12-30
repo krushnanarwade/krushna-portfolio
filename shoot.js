@@ -287,7 +287,7 @@
     if(visible&&!quiet())$('rig').animate([{transform:'translateY(-30px)',opacity:0},{transform:'none',opacity:1}],{duration:620});
     sync();
   });
-  panel.hidden=false;layout();stats();observer.observe(panel);
+  panel.inert=false;layout();stats();observer.observe(panel);
   const resize=new ResizeObserver(()=>{if(!panel.hidden&&Math.abs(court.clientWidth-width*scale)>.1)layout()});
   resize.observe(court);
   document.fonts.ready.then(()=>{if(state==="ready")layout()});

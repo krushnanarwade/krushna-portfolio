@@ -2,11 +2,31 @@
 
 Hosting on Render · GitHub Actions checks main before deployment
 
+## UI simplification and performance · 30 December 2026
+
+Approved for publication through GitHub Actions and Render.
+
+- [x] Keep just the centered current-year copyright below the animated KRUSHNA wordmark. Preserve basketball, completion controls and contact links elsewhere.
+- [x] Use one hamburger Menu button, retain Ctrl+K, Cmd+K, Escape and the active navigation underline.
+- [x] Keep one outlined Contact Me button in the hero. Retain project navigation, replay and both remaining résumé downloads.
+- [x] Defer basketball logic, desktop effects and tree preparation. Add responsive WebP previews, device-aware rendering and media cache rules.
+- [x] Verify all seven Chrome widths and both Python build tests. Confirm the first mobile contact jump lands below the header and Skip Intro works before GSAP finishes loading.
+- [x] Record measured results and limitations in [the performance review](PERFORMANCE.md). Final Lighthouse samples scored 94 and 82. Slow 4G still showed an 8.12 s cold LCP across the full opening, versus 0.84 s on repeat.
+- [ ] Verify physical device performance, field INP and the actual cache headers after any separately approved release.
+
+## Single game update
+
+- Removed Break the Bugs, its terminal, controls, script, styles and build references. Experience now leads directly to Contact.
+- Playground now opens Shoot My Name in the footer. This supersedes the earlier two-game layout.
+- Included in the approved UI and performance release.
+
 ## Release approved · 30 December 2026
 
 - Publish the portfolio redesign, Break the Bugs and Shoot My Name through GitHub CI and Render. This approval supersedes the earlier local-only holds below.
 - Added theme-aware image skeletons for the hero portrait, About portrait and project previews. Slow images retain their layout and reduced-motion mode disables the shimmer.
-- Local checks passed for the 31-file export, Python tests and delayed image loading. Track the release through GitHub Actions and verify the published assets on Render.
+- Local checks passed for the 31-file export, Python tests and delayed image loading. All seven local Chrome viewport checks passed.
+
+- **Live and verified** on [Render](https://krushna-portfolio-29rh.onrender.com/#signature) at commit f96d5c0. [GitHub Actions](https://github.com/krushnanarwade/krushna-portfolio/actions/runs/52773119777) passed. The published HTML, scripts and styles matched the export. A 390px Chrome session scored the first basket without page errors or horizontal overflow.
 
 ## Approved footer game · 30 December 2026
 

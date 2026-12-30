@@ -15,28 +15,47 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Krushna Narwade, Python Full Stack Developer in Pune">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="portrait.webp" as="image">
+<link rel="preload" href="portrait.webp" as="image" fetchpriority="high">
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
 <script>try{if(localStorage.knTheme==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+<script>
+try {
+  if(!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+     !sessionStorage.knFilm && localStorage.knStill!=='1'){
+    document.documentElement.classList.add('boot');
+    sessionStorage.knFilm='1';
+    const library=document.createElement('script');
+    library.fetchPriority='low';
+    library.src='gsap.min.js';
+    window.introReady=new Promise(resolve=>{
+      library.onload=()=>resolve(true);
+      library.onerror=()=>{document.documentElement.classList.remove('boot');resolve(false)};
+    });
+    document.head.append(library);
+  }
+} catch {}
+</script>
 <link rel="stylesheet" href="style.css">
-<script>try{if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage.knFilm&&localStorage.knStill!=='1'){document.documentElement.classList.add('boot');setTimeout(()=>document.documentElement.classList.remove('boot'),3000)}}catch{}</script>
-<script defer src="gsap.min.js"></script>
-<script src="site.js" defer></script>
-<script src="journey.js" defer></script>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="shoot.css"></head>
+<link rel="stylesheet" href="shoot.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="shoot.css"></noscript>
+<script src="site.js" defer onerror="window.endBoot?.()"></script>
+<script src="journey.js" fetchpriority="low" defer></script>
+<link rel="icon" href="data:,"></head>
 <body id="top">
 
 <a class="skip" href="#work">Skip to work</a>
 <header><nav class="wrap"><a class="logo" href="#top"><svg class="kn" viewBox="0 0 64 40" width="52" aria-hidden="true"><path d="M4 3V37 M28 3L6 20L28 37V3L59 37V3" stroke="currentColor" fill="none" stroke-width="6" stroke-linejoin="bevel"/></svg>Krushna Narwade</a>
-<div class="links" id="links"><a href="#top" aria-current="location">Home</a><a href="#about">About</a><a href="#skills">Expertise</a><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#playground">Playground</a><a href="#contact">Contact</a></div>
-<button id="commands" aria-label="Open commands (Ctrl K)"><span>Ctrl K</span><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14 17.5h7M17.5 14v7"/></svg></button>
+<div class="links" id="links"><a href="#top" aria-current="location">Home</a><a href="#about">About</a><a href="#skills">Expertise</a><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#contact">Contact</a><a href="#signature">Playground</a></div>
+<button id="commands" aria-haspopup="dialog" aria-controls="commandMenu" aria-keyshortcuts="Control+k Meta+k">
+  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 4h14M2 9h14M2 14h14"/></svg>Menu
+</button>
 <button type="button" id="theme" aria-label="Switch to light mode" title="Switch to light mode">
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
     <path class="moon" d="M21 13a9 9 0 1 1-10-10 7.6 7.6 0 0 0 10 10Z"/>
   </svg>
 </button>
-<button id="menu" aria-controls="links" aria-expanded="false">Menu</button></nav></header>
+</nav></header>
 <main>
 <svg class="filters" aria-hidden="true" width="0" height="0"><filter id="ripple" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
 <feTurbulence type="fractalNoise" baseFrequency=".008 .029" numOctaves="1" result="noise"/>
@@ -53,9 +72,26 @@
 <div class="billboard">
 <h1 aria-label="Krushna Narwade Portfolio"><span id="folio" aria-hidden="true">PORTFOLIO</span></h1>
 <div class="role"><div><strong>Python Full Stack</strong> <em>Developer</em></div>
-<div class="actions"><a href="#work">View Projects</a><a href="Krushna-Narwade.pdf" download>Download Resume</a><a href="#contact">Contact Me</a></div></div>
+<div class="actions"><a href="#contact">Contact Me</a></div></div>
 </div>
 <button id="skipFilm" hidden>Skip Intro ↗</button>
+<script>
+if(document.documentElement.classList.contains('boot')){
+  const skipIntro=document.getElementById('skipFilm');
+  skipIntro.hidden=false;
+  function bypass(handOff){
+    document.removeEventListener('keydown',earlyKey);
+    if(handOff===true)return;
+    document.documentElement.classList.remove('boot');
+    skipIntro.hidden=true;
+  }
+  function earlyKey(event){if(event.key==='Escape'||event.key==='Tab')bypass()}
+  document.addEventListener('keydown',earlyKey);
+  skipIntro.onclick=bypass;
+  window.endBoot=bypass;
+  window.introReady.then(ok=>{if(!ok)bypass()});
+}
+</script>
 <button id="replay">↻ Replay intro</button>
 </div>
 <section id="about"><div class="wrap project">
@@ -83,15 +119,15 @@
 <div class="index">03 / Selected work</div>
 <h2>Selected <em>projects.</em></h2>
 <article class="feature" id="case1">
-<div class="studio"><a class="device shot" href="insurereminder.png"><img loading="lazy" width="1440" height="1660" src="dashboard.webp" alt="InsureReminder dashboard with a chart of pending contacts and a renewal queue"><span class="phone" aria-hidden="true"></span></a></div>
+<div class="studio"><a class="device shot" href="insurereminder.png"><img loading="lazy" width="1440" height="1660" src="dashboard.webp" srcset="dashboard-640.webp 640w, dashboard.webp 1440w" sizes="(max-width:900px) 70vw, (max-width:1655px) 36vw, 600px" alt="InsureReminder dashboard with a chart of pending contacts and a renewal queue"><span class="phone" aria-hidden="true"><img loading="lazy" decoding="async" src="dashboard-640.webp" width="640" height="738" alt=""></span></a></div>
 <div class="copy"><b>01 / Insurance CRM</b><h3>Insure<em>Reminder</em></h3><p>Agents manage customers, import Excel records and prepare WhatsApp reminders. InsureReminder brings expiring policies into one queue so an agent can decide who to call next and prepare a reminder in the customer's language.</p><div class="tags"><span>Python</span><span>Flask</span><span>SQLite</span><span>Tesseract OCR</span></div>
 <div class="project-links"><a class="source" href="https://github.com/krushnanarwade/InsureReminder" aria-label="View InsureReminder on GitHub">GitHub ↗</a><details><summary>View case study</summary><p>When policy dates are scattered across scans and spreadsheets, agents can miss renewals. I built a review step between upload and import. Agents can map spreadsheet columns, correct individual rows and check for duplicates before saving the batch in one transaction.</p><ul><li>Review scanned policies and spreadsheet imports</li><li>Preview English, Hindi and Marathi messages</li><li>Track follow-ups and preserve renewal history</li></ul></details></div></div></article>
 <article class="feature" id="case2">
-<div class="studio"><a class="device shot" href="foodhub.jpg"><img loading="lazy" decoding="async" src="foodhub.jpg" width="1200" height="860" alt="Open full FoodHub screenshot"></a></div>
+<div class="studio"><a class="device shot" href="foodhub.jpg"><img loading="lazy" decoding="async" src="foodhub-1200.webp" srcset="foodhub-640.webp 640w, foodhub-1200.webp 1200w" sizes="(max-width:900px) 70vw, (max-width:1655px) 36vw, 600px" width="1200" height="860" alt="Open full FoodHub screenshot"></a></div>
 <div class="copy"><b>02 / FoodHub</b><h3>Restaurant <em>Billing System</em></h3><p>Restaurant staff can maintain a menu, take orders and review sales from one dashboard.</p><div class="tags"><span>Flask</span><span>SQLite</span></div>
 <div class="project-links"><a class="source" href="https://github.com/krushnanarwade/Restaurant-Billing-System" aria-label="View FoodHub on GitHub">GitHub ↗</a><details><summary>View case study</summary><p>I validate prices and quantities before calculating bills and keep orders and customer records in SQLite. The reports summarize sales, order counts and average order value.</p></details></div></div></article>
 <article class="feature" id="case3">
-<div class="studio"><a class="device shot" href="students.jpg"><img loading="lazy" decoding="async" src="students.jpg" width="1200" height="860" alt="Open full Student Registration System screenshot"></a></div>
+<div class="studio"><a class="device shot" href="students.jpg"><img loading="lazy" decoding="async" src="students-1200.webp" srcset="students-640.webp 640w, students-1200.webp 1200w" sizes="(max-width:900px) 70vw, (max-width:1655px) 36vw, 600px" width="1200" height="860" alt="Open full Student Registration System screenshot"></a></div>
 <div class="copy"><b>03 / Education</b><h3>Student <em>Registration System</em></h3><p>Staff sign in to register students, search records, update details and delete outdated entries.</p><div class="tags"><span>Python</span><span>Flask</span><span>SQLite</span></div>
 <div class="project-links"><a class="source" href="https://github.com/krushnanarwade/student-registration-system" aria-label="View Student Registration System on GitHub">GitHub ↗</a><details><summary>View case study</summary><p>The Flask dashboard reads the total from SQLite. A search field narrows the student list, and the edit route updates the selected record by ID.</p></details></div></div></article>
 <article class="feature" id="case4">
@@ -102,7 +138,7 @@ if parsed.scheme not in ("http", "https"):
 <div class="copy"><b>04 / Uptime &amp; Link Checker</b><h3>Pulse<em>Check</em></h3><p>A site can respond normally while its links lead to missing pages. PulseCheck reports both problems separately.</p><div class="tags"><span>FastAPI</span><span>React</span><span>BeautifulSoup</span></div>
 <div class="project-links"><a class="source" href="https://github.com/krushnanarwade/pulse_checker" aria-label="View PulseCheck on GitHub">GitHub ↗</a><details><summary>View case study</summary><p>A scheduled FastAPI task measures response time and parses page links with BeautifulSoup. It resolves relative URLs before checking destinations and records failures for review. Alerts can go to Slack or Discord.</p></details></div></div></article>
 <article class="feature" id="case5">
-<div class="studio"><a class="device shot" href="analyzer.jpg"><img loading="lazy" decoding="async" src="analyzer.jpg" width="1200" height="860" alt="Open full AI Resume Analysis Tool screenshot"></a></div>
+<div class="studio"><a class="device shot" href="analyzer.jpg"><img loading="lazy" decoding="async" src="analyzer-1200.webp" srcset="analyzer-640.webp 640w, analyzer-1200.webp 1200w" sizes="(max-width:900px) 70vw, (max-width:1655px) 36vw, 600px" width="1200" height="860" alt="Open full AI Resume Analysis Tool screenshot"></a></div>
 <div class="copy"><b>05 / Document analysis</b><h3>AI Resume <em>Analyzer</em></h3><p>Students upload a PDF and get feedback on skills and wording alongside an estimated applicant tracking score.</p><div class="tags"><span>Python</span><span>Flask</span><span>SQLite</span></div>
 <div class="project-links"><a class="source" href="https://github.com/krushnanarwade/ai-resume-analyzer" aria-label="View AI Resume Analysis Tool on GitHub">GitHub ↗</a><details><summary>View case study</summary><p>Flask extracts text from the PDF before requesting an AI analysis. Students can revisit past reports in SQLite. The score is a guide for editing a résumé, not a hiring prediction.</p></details></div></div></article>
 <article class="feature" id="case6">
@@ -162,17 +198,7 @@ class FusionConfig:
 </div>
 </div>
 </section>
-<section id="playground"><div class="wrap project">
-<div><div class="index">06 / Developer playground</div><h2>BREAK THE<br>BUGS</h2>
-<p id="rules">Clear every pixel. Move with your mouse, drag on the board or use the arrow keys. Space pauses and resumes.</p>
-<pre class="terminal">&gt; python main.py
-&gt; Hello, World!
-&gt; Application running successfully.</pre></div>
-<div class="arcade"><output id="score" aria-live="off"></output>
-<canvas id="bugs" tabindex="0" aria-label="Break the Bugs game board" aria-describedby="rules" width="900" height="585"></canvas>
-<div><button id="play">Play</button><button id="restart">Restart</button><button id="exit">Exit</button></div></div>
-</div></section>
-<section id="contact"><div class="wrap"><div class="index">07 / Contact</div>
+<section id="contact"><div class="wrap"><div class="index">06 / Contact</div>
 <div class="reach"><div><small>●　Available for freelance work</small>
 <h2>Let's build<br>something <em>together.</em></h2>
 <p>Have a project in mind or an opportunity to discuss? I'd love to hear from you.</p>
@@ -187,7 +213,7 @@ class FusionConfig:
 </form><div class="buttons"><a class="button" id="contactLink" href="mailto:krushnanarwade7781@gmail.com">Open email draft ↗</a><button class="text" id="brief">Copy project brief</button></div><p id="briefFeedback" role="status"></p></details></div></section>
 </main>
 <footer class="wrap" id="signature">
-  <div id="shoot" hidden>
+  <div id="shoot" inert>
     <div class="scorebar">
       <div><span class="court-label">Shoot my name</span><h2>Drag. Aim. Shoot.</h2></div>
       <div class="tally"><strong id="baskets">0/7</strong><span id="attempts">0 shots</span><span id="record">Best —</span></div>
@@ -278,8 +304,8 @@ class FusionConfig:
     </g>
     <use class="trace" href="#letterforms" fill="none" stroke="var(--rim)" stroke-width=".65"/>
   </svg>
-  <div class="footer-links"><a href="#contact">Contact Me</a><span>© <time id="year">2026</time> Krushna Narwade</span><a href="https://github.com/krushnanarwade">GitHub ↗</a><a href="https://www.linkedin.com/in/krushna-narwade">LinkedIn ↗</a><a href="Krushna-Narwade.pdf" download>Resume ↓</a><button id="again">Replay introduction</button><a href="#top">Back to top ↑</a></div>
+  <div class="copyright">&copy; <time id="year">2026</time> Krushna Narwade. All rights reserved.</div>
 </footer>
-<script defer src="shoot.js"></script>
-<dialog aria-label="Commands"><button id="close">Close ×</button><a href="#work">View Projects</a><a href="https://github.com/krushnanarwade">GitHub ↗</a><a href="https://www.linkedin.com/in/krushna-narwade">LinkedIn ↗</a><button id="copyCommand">Copy Email</button><a href="#contact">Contact Me</a><button id="motion">Toggle Motion</button><button id="alternate">View original chrome sculpture</button><output></output></dialog>
-<script src="game.js" defer></script></body></html>
+
+<dialog id="commandMenu" aria-label="Commands"><button id="close">Close ×</button><a href="#work">View Projects</a><a href="https://github.com/krushnanarwade">GitHub ↗</a><a href="https://www.linkedin.com/in/krushna-narwade">LinkedIn ↗</a><button id="copyCommand">Copy Email</button><a href="#contact">Contact Me</a><button id="motion">Toggle Motion</button><button id="alternate">View original chrome sculpture</button><output></output></dialog>
+</body></html>

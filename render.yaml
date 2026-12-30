@@ -6,3 +6,13 @@ services:
     autoDeployTrigger: checksPass
     buildCommand: python -m pip install -r requirements.txt && python build.py
     staticPublishPath: ./dist
+    headers:
+      - path: /*.woff2
+        name: Cache-Control
+        value: public, max-age=604800
+      - path: /*.webp
+        name: Cache-Control
+        value: public, max-age=86400
+      - path: /*.jpg
+        name: Cache-Control
+        value: public, max-age=86400
