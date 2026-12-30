@@ -1,5 +1,5 @@
 // Shoot my name. All distances are in court coordinates, independent of pixel density.
-(()=>{
+export function basketball(saved){
   const $=id=>document.getElementById(id);
   const footer=$('signature'), panel=$('shoot'), court=$('court'), grip=$('grip');
   const mark=$('wordmark'), made=$('made'), ns=mark.namespaceURI;
@@ -287,14 +287,21 @@
     if(visible&&!quiet())$('rig').animate([{transform:'translateY(-30px)',opacity:0},{transform:'none',opacity:1}],{duration:620});
     sync();
   });
+  if(saved){
+    ({score,shots,misses,shown}=saved);
+    for(let i=0;i<score;i++)fill(i);
+  }
+  $('mute').textContent='Sound off';$('mute').setAttribute('aria-pressed','false');
+  tell('');panel.hidden=false;$('finish').hidden=true;
   panel.inert=false;layout();stats();observer.observe(panel);
   const resize=new ResizeObserver(()=>{if(!panel.hidden&&Math.abs(court.clientWidth-width*scale)>.1)layout()});
   resize.observe(court);
-  document.fonts.ready.then(()=>{if(state==="ready")layout()});
+  document.fonts.ready.then(()=>{if(!events.signal.aborted&&state==="ready")layout()});
   listen(document,'visibilitychange',sync);
   listen(window,'motionchange',()=>{if(quiet()&&demo)interrupt()});
-  listen(window,'pagehide',e=>{
-    if(e.persisted)return;
-    stop();events.abort();observer.disconnect();resize.disconnect();audio?.close();
-  });
-})();
+  if(saved?.finished)finish(score===7);
+  return ()=>{
+    stop();events.abort();observer.disconnect();resize.disconnect();audio?.close();panel.inert=true;
+    return {score,shots,misses,shown,finished:state==="finished"};
+  };
+};

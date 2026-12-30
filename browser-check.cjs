@@ -3,7 +3,7 @@ const {chromium} = require('./.qa/node_modules/playwright-core');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
-const types = {js:'text/javascript', css:'text/css', html:'text/html', pdf:'application/pdf',
+const types = {svg:'image/svg+xml',js:'text/javascript', css:'text/css', html:'text/html', pdf:'application/pdf',
   webp:'image/webp', jpg:'image/jpeg', png:'image/png', woff2:'font/woff2'};
 const files = new Set(fs.readdirSync('dist'));
 const server = http.createServer((req,res)=>{
@@ -184,7 +184,10 @@ async function check(browser,origin,width){
     }
     assert.equal(await page.locator('#work .source').count(),7);
     assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
-    await page.locator('.skill button').nth(1).click();
+    // Mouse hover can open the panel before a synthetic click toggles it closed.
+    const backend=page.locator('[aria-controls=tools2]');
+    if(mobile)await backend.tap();
+    else await backend.press('Enter');
     assert.equal(await page.getAttribute('[aria-controls=tools2]','aria-expanded'),'true');
     await page.click('.draft summary');
     await page.fill('#task','Website & CRM');
@@ -193,6 +196,7 @@ async function check(browser,origin,width){
     assert.equal(draft.protocol,'mailto:');
     assert.match(draft.searchParams.get('body'),/Website & CRM[\s\S]+Next month/);
     // Score with the accessible controls, then verify skip cannot claim a win.
+    await page.click('#hoops');
     await page.click('#launch');
     await page.locator('#grip').press('Space');
     await page.waitForFunction(()=>document.querySelector('#baskets').textContent==='1/7');

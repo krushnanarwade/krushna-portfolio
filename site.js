@@ -133,7 +133,7 @@ function animationLibrary(){
 const nearFooter=new IntersectionObserver(([entry],observer)=>{
   if(!entry.isIntersecting)return;
   observer.disconnect();
-  loadScript('shoot.js').then(ok=>{if(!ok)byId('shoot').hidden=true});
+  import('./playground.js').catch(()=>{byId('games').textContent='Playground unavailable. Please refresh.'});
 },{rootMargin:'900px 0px'});
 nearFooter.observe(byId('signature'));
 

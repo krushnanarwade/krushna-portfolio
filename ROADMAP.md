@@ -2,7 +2,19 @@
 
 Hosting on Render · GitHub Actions checks main before deployment
 
+## Bat My Name
+
+- [x] Approved feature scope on 30 December 2026. Cricket opens by default. Preserve Shoot My Name, the shared metallic wordmark and the existing portfolio.
+- [x] Implement the lazy selector, stadium preview, original Three.js game, assisted batting, seven deliveries, scoring, sound, replay, demo, Super Over, Practice and Canvas fallback.
+- [x] Check the static build, unit tests, physics, all eight viewport widths, seven-letter demo, fullscreen, switching and memory. See [local performance measurements and controls](CRICKET.md).
+- [x] Standalone Chrome regression suite passed at 360, 390, 768, 1024, 1366, 1440 and 1920px. Verified touch, mouse, Space and offscreen pause separately in the throttled fallback.
+- [ ] Test on physical Android, iOS and integrated graphics hardware. Profile startup, frame pacing and long sessions. Recheck initial page timing on a quiet machine.
+- [x] Approved for push to main and automatic deployment after CI passes.
+- [ ] Verify the live cricket release on Render.
+
 ## Change 5 - Square pixel portrait
+
+Published 5310aa2 through [GitHub Actions](https://github.com/krushnanarwade/krushna-portfolio/actions/runs/52786018824) and Render. Verified the live script and mobile portrait at 390px.
 
 - [x] Sample the existing portrait into a cached WebGL grid. Form the face over 1.65 seconds and stop drawing when settled. Keep the existing photo reveal and metallic heading.
 - [x] Inspect the December 29 reference at 4.5-6.5 seconds and compare the local 6.1-second frame. Verify idle drawing at 360, 390, 768, 1024, 1440 and 1920px. Recheck light and dark desktop and mobile views after adjusting shoulder fade and contrast.
