@@ -2,9 +2,16 @@
 
 Hosting on Render · GitHub Actions checks main before deployment
 
+## Change 5 - Square pixel portrait
+
+- [x] Sample the existing portrait into a cached WebGL grid. Form the face over 1.65 seconds and stop drawing when settled. Keep the existing photo reveal and metallic heading.
+- [x] Inspect the December 29 reference at 4.5-6.5 seconds and compare the local 6.1-second frame. Verify idle drawing at 360, 390, 768, 1024, 1440 and 1920px. Recheck light and dark desktop and mobile views after adjusting shoulder fade and contrast.
+- [x] Static build and both Python tests passed. No new assets or packages.
+- [x] Approved for release through GitHub Actions and Render.
+
 ## UI simplification and performance · 30 December 2026
 
-Approved for publication through GitHub Actions and Render.
+Published commit aaa6baf on [Render](https://krushna-portfolio-29rh.onrender.com/) after [CI passed](https://github.com/krushnanarwade/krushna-portfolio/actions/runs/52782947822). Verified 16 live files and tested Menu, Contact Me and a successful basketball shot in mobile Chrome.
 
 - [x] Keep just the centered current-year copyright below the animated KRUSHNA wordmark. Preserve basketball, completion controls and contact links elsewhere.
 - [x] Use one hamburger Menu button, retain Ctrl+K, Cmd+K, Escape and the active navigation underline.
@@ -12,7 +19,8 @@ Approved for publication through GitHub Actions and Render.
 - [x] Defer basketball logic, desktop effects and tree preparation. Add responsive WebP previews, device-aware rendering and media cache rules.
 - [x] Verify all seven Chrome widths and both Python build tests. Confirm the first mobile contact jump lands below the header and Skip Intro works before GSAP finishes loading.
 - [x] Record measured results and limitations in [the performance review](PERFORMANCE.md). Final Lighthouse samples scored 94 and 82. Slow 4G still showed an 8.12 s cold LCP across the full opening, versus 0.84 s on repeat.
-- [ ] Verify physical device performance, field INP and the actual cache headers after any separately approved release.
+- [x] Checked production headers. JavaScript uses Brotli. The font and portrait still use max-age=0, s-maxage=300.
+- [ ] Confirm Render dashboard cache rules, physical device performance and field INP.
 
 ## Single game update
 

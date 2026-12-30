@@ -241,38 +241,42 @@ addEventListener('pointermove',e=>{
 });
 
 // Trace the silhouette in the coordinate system of the original 864 × 747 portrait.
-function sampleFace(image,count){
+function clipPortrait(image){
   const surface=byId('original');
   surface.width=864;surface.height=748;
   const ctx=surface.getContext('2d',{willReadFrequently:true});
   ctx.scale(2,2);
   ctx.clip(new Path2D('M26 374 L56 264 Q58 249 74 245 L146 220 L163 205 L146 166 Q133 164 134 131 Q134 120 145 126 L141 88 Q144 32 206 32 Q239 34 268 55 Q276 65 268 91 L265 123 Q282 115 279 136 Q276 166 264 166 L253 192 L277 217 L371 253 Q381 257 382 278 L401 374 Z'));
   ctx.drawImage(image,0,0,432,374);
-  const pixels=ctx.getImageData(0,0,864,748).data;
-  const data=new Float32Array(count*6);
-  // Low-discrepancy sampling keeps coverage even when slower devices
-  // render only the first part of the buffer. Reserve 3 of 4 points for the head.
-  let headIndex=0,bodyIndex=0;
-  for(let i=0;i<count;){
-    const head=i%4!==3;
-    const sample=head ? ++headIndex : ++bodyIndex;
-    const x=Math.floor((head?264:0)+(sample*.754877666%1)*(head?300:864));
-    const y=Math.floor((head?62:384)+(sample*.569840296%1)*(head?400:364));
-    const j=(y*864+x)*4;
-    if(!pixels[j+3])continue;
-    const l=(.38*pixels[j]+.52*pixels[j+1]+.1*pixels[j+2])/255;
-    const hair=y<182 && l<.26;
-    // Feather the dense portrait into the coarser shoulder particles.
-    const fade=Math.min(1,Math.max(0,(y-384)/78));
-    const blend=fade*fade*(3-2*fade);
-    const taper=head ? 1-blend : blend;
-    const intensity=taper*((head ? .095 : .05)+.92*l+(hair ? .11 : 0));
-    const k=i++*6;
-    data[k]=(x-414)/748;data[k+1]=y/748;
-    data[k+2]=intensity;data[k+3]=Math.random();
-    data[k+4]=Math.random();data[k+5]=Math.random();
+  return surface;
+}
+
+// One coverage-weighted sample per cell. The photo stays full-size for the hover reveal.
+function sampleGrid(source,rows){
+  const sample=document.createElement('canvas');
+  sample.width=Math.ceil(rows*864/748);
+  sample.height=rows;
+  const ctx=sample.getContext('2d',{willReadFrequently:true});
+  ctx.imageSmoothingQuality='high';
+  ctx.drawImage(source,0,0,rows*864/748,rows);
+  const pixels=ctx.getImageData(0,0,sample.width,rows).data;
+  const data=new Float32Array(sample.width*rows*6);
+  let k=0;
+  for(let y=0;y<rows;y++){
+    for(let x=0;x<sample.width;x++){
+      const j=(y*sample.width+x)*4;
+      if(pixels[j+3]<128)continue;
+      const l=(.2126*pixels[j]+.7152*pixels[j+1]+.0722*pixels[j+2])/255;
+      data[k++]=x+.5-rows*414/748;
+      data[k++]=y+.5-rows*.348;
+      data[k++]=l;
+      // Stable start positions and delays, independent of final block spacing.
+      data[k++]=((x*73+y*37)%257)/257;
+      data[k++]=((x*29+y*113)%263)/263;
+      data[k++]=((x*71+y*83+x*y*13)%251)/251;
+    }
   }
-  return data;
+  return data.subarray(0,k);
 }
 
 function pointRenderer(canvas,photo){
@@ -287,110 +291,108 @@ function pointRenderer(canvas,photo){
   }
   shader(gl.VERTEX_SHADER,`
     attribute vec3 target,seed;
-    uniform vec2 size,mouse;
+    uniform vec2 size,mouse,center;
     uniform vec3 tap;
-    uniform float time,phase,away,height,diameter,force,light;
+    uniform float phase,pitch,block,ratio,force,light,rows;
     varying vec4 tint;
+
+    vec3 silver(float l){
+      vec3 c=mix(vec3(37.,44.,56.),vec3(120.,136.,159.),smoothstep(.015,.28,l));
+      c=mix(c,vec3(168.,200.,245.),smoothstep(.28,.46,l));
+      c=mix(c,vec3(223.,231.,242.),smoothstep(.46,.64,l));
+      return mix(c,vec3(255.),smoothstep(.64,.85,l))/255.;
+    }
     void main(){
       float l=target.z;
-      float face=1.-smoothstep(.54,.63,target.y);
-      float t=smoothstep(0.,1.,(phase-.23*seed.z-.12*(1.-face))/.62);
-      float scatter=1.-t*(1.-away);
-      vec2 p=target.xy;
-      p.x*=1.+.004*sin(time*1.45);
-      p.y+=.0025*sin(time*.92)+.00042*sin(seed.x*6.+time);
-      float center=mix(.39,.44,smoothstep(500.,950.,size.x));
-      if(size.x>900.)center-=min(20.,size.y*.021)/size.y;
-      if(size.y<581. && size.x>size.y)center=.38;
-      p=p*height+vec2(size.x*.5,size.y*center-height*.348);
-      p+=(mouse-size*.5)*.011*(1.+.25*(seed.z-.5))*force;
+      float delay=.22*seed.z+.08*smoothstep(.0,.55,target.y*pitch/size.y);
+      float t=smoothstep(0.,.7,phase-delay);
+      t=1.-(1.-t)*(1.-t);
+      vec2 p=center+target.xy*pitch;
+      if(t<1.){
+        float a=seed.z*6.283+phase*3.;
+        p=mix(seed.xy*size,p,t)+vec2(sin(a),cos(a))*(t*(1.-t))*size.y*.27;
+      }
       vec2 delta=p-mouse;
-      float radius=min(115.,height*.17);
-      p+=delta*mix(.5,.105,face)*force*(1.-smoothstep(0.,radius,length(delta)));
-      // A short outward ripple on a tap, independent of portrait parallax.
+      float d=length(delta);
+      float push=force*(1.-smoothstep(0.,80.,d))*t;
+      p+=delta/max(9.,d)*push*12.;
       float ripple=0.;
       if(tap.z>=0. && tap.z<1.){
-        vec2 d=p-tap.xy;
-        float r=length(d);
-        ripple=(1.-smoothstep(0.,height*.075,abs(r-height*.52*tap.z)))*(1.-tap.z);
-        p+=d/max(1.,r)*ripple*height*.024;
+        vec2 v=p-tap.xy;
+        float r=length(v);
+        ripple=(1.-smoothstep(0.,36.,abs(r-210.*tap.z)))*(1.-tap.z);
+        p+=v/max(1.,r)*ripple*9.;
       }
-      vec2 from=seed.xy*size;
-      float angle=seed.z*6.283+time*.84;
-      if(phase<1. && seed.z<.68){
-        from=vec2(size.x*(.12+.76*seed.x),size.y*(.64+.07*seed.y));
-      }
-      p=mix(p,from,scatter)+vec2(sin(angle),cos(angle))*height*scatter*(1.-scatter)*.53;
-      gl_Position=vec4((p/size*2.-1.)*vec2(1.,-1.),0.,1.);
-      gl_PointSize=max(1.,diameter*(.86+.28*seed.z)*(1.-scatter*.56));
-      vec3 color=mix(vec3(.73,.84,1.),vec3(1.),seed.y);
-      // On paper, place more ink in shadow areas to retain facial detail.
-      float ink=clamp(1.14-l,.14,1.)*smoothstep(0.,.10,l);
-      ink*=1.-.72*smoothstep(.50,.62,target.y);
-      float density=mix(l*.86,ink,light);
-      tint=vec4(mix(color,vec3(.025,.064,.13),light),mix(density,.18*seed.z,scatter));
-      tint.a=min(1.,tint.a+.35*ripple);
+      // Snap square centers to physical pixels so adjacent rows have identical gutters.
+      float detail=mix(l,1.-l,light);
+      float side=max(1.,block-step(detail,.105)*step(3.,block));
+      gl_PointSize=side;
+      vec2 pixel=floor(p*ratio-side*.5+.5)+side*.5;
+      gl_Position=vec4((pixel/(size*ratio)*2.-1.)*vec2(1.,-1.),0.,1.);
+      vec3 color=mix(silver(l),mix(vec3(.025,.055,.09),vec3(.88,.92,.97),smoothstep(.16,.8,l)),light);
+      color=mix(color,vec3(1.),min(.32,push*.28+ripple*.2));
+      float alpha=mix(.12+.14*seed.z,.74+.26*smoothstep(.01,.32,detail),t);
+      alpha*=1.-t*smoothstep(.36,.635,target.y/rows);
+      tint=vec4(color,alpha);
     }`);
   shader(gl.FRAGMENT_SHADER,`
     precision mediump float;
     varying vec4 tint;
-    void main(){
-      vec2 edge=abs(gl_PointCoord-.5);
-      float r=max(edge.x,edge.y);
-      gl_FragColor=vec4(tint.rgb,tint.a*(1.-smoothstep(.20,.49,r)));
-    }`);
+    void main(){gl_FragColor=tint;}`);
   gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS)){gl.deleteProgram(program);throw Error('Portrait shader link failed')}
   gl.useProgram(program);
   const modest=navigator.hardwareConcurrency<=4||navigator.deviceMemory<=4;
-  const max=innerWidth<=600?9000:modest?18000:navigator.hardwareConcurrency>=12?36000:24000;
+  const source=clipPortrait(photo);
   const buffer=gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
-  gl.bufferData(gl.ARRAY_BUFFER,sampleFace(photo,max),gl.STATIC_DRAW);
   for(const [name,offset] of [['target',0],['seed',12]]){
     const id=gl.getAttribLocation(program,name);
     gl.enableVertexAttribArray(id);gl.vertexAttribPointer(id,3,gl.FLOAT,false,24,offset);
   }
-  gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  gl.enable(gl.BLEND);
+  gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   const u={};
-  for(const key of ['size','mouse','time','phase','away','height','diameter','force','light','tap'])u[key]=gl.getUniformLocation(program,key);
-  let count=max,ratio=1,w=0,h=0,last=0,slow=0,height=0;
+  for(const key of ['size','mouse','center','pitch','block','ratio','phase','force','light','tap','rows']){
+    u[key]=gl.getUniformLocation(program,key);
+  }
+  let count=0,rows=0,w=0,h=0,ratio=0;
   function resize(){
-    if(w===canvas.clientWidth&&h===canvas.clientHeight&&ratio===Math.min(devicePixelRatio,w<=600?1.3:1.5,modest?1.15:1.5))return;
-    w=canvas.clientWidth;h=canvas.clientHeight;
-    count=w<=600?Math.min(9800,max):max;
-    ratio=Math.min(devicePixelRatio,w<=600?1.3:1.5,modest?1.15:1.5);
+    const next=Math.min(devicePixelRatio,modest?1.25:1.5);
+    if(w===canvas.clientWidth&&h===canvas.clientHeight&&ratio===next)return;
+    w=canvas.clientWidth;h=canvas.clientHeight;ratio=next;
+    if(!w||!h)return;
     canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
     gl.viewport(0,0,canvas.width,canvas.height);
-    const portraitScale=w<=600 ? .71 : .78;
-    const compactLandscape=h<581 && w>h;
-    height=Math.min(h*portraitScale*(compactLandscape ? .9 : 1),w*1.24);
-    // Mirror the shader's smoothstep and crop for a registered photo fade.
+    const mobile=w<=600,landscape=h<581&&w>h;
+    const extent=Math.min(h*(mobile?.71:.78)*(landscape?.9:1),w*1.24);
+    const pitch=Math.max(Math.round((mobile?3:3.8)*ratio),Math.ceil(extent*ratio/(modest?190:245)));
+    const nextRows=Math.max(1,Math.round(extent*ratio/pitch));
+    if(rows!==nextRows){
+      rows=nextRows;
+      const data=sampleGrid(source,rows);
+      count=data.length/6;
+      gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+    }
+    const height=rows*pitch/ratio;
     const t=Math.max(0,Math.min(1,(w-500)/450));
-    const center=compactLandscape?h*.38:h*(.39+.05*t*t*(3-2*t))-(w>900?Math.min(20,h*.021):0);
-    Object.assign(byId('original').style,{left:w/2-height*414/748+'px',top:center-height*.348+'px',height:height+'px',width:height*864/748+'px'});
+    const center=landscape?h*.38:h*(.39+.05*t*t*(3-2*t))-(w>900?Math.min(20,h*.021):0);
+    Object.assign(source.style,{left:w/2-height*414/748+'px',top:center-height*.348+'px',height:height+'px',width:height*864/748+'px'});
     Object.assign(byId('reveal').style,{top:center+'px',width:height*.34+'px',height:height*.47+'px'});
-    gl.uniform2f(u.size,w,h);gl.uniform1f(u.height,height);
+    gl.uniform2f(u.size,canvas.width/ratio,canvas.height/ratio);
+    gl.uniform2f(u.center,w/2,center);
+    gl.uniform1f(u.rows,rows);
+    gl.uniform1f(u.pitch,pitch/ratio);
+    gl.uniform1f(u.block,pitch-1);
+    gl.uniform1f(u.ratio,ratio);
   }
   resize();
-  return {resize,draw(now,phase,away,mouse,active){
-    if(active&&now-last<130)slow=Math.max(0,slow+(now-last>28?1:-1));
-    if(slow>=18){
-      count=Math.max(w<=600?7400:Math.min(max,14000),Math.floor(count*.84));slow=0;
-      if(ratio>1){
-        ratio=1;canvas.width=w;canvas.height=h;
-        gl.viewport(0,0,w,h);
-      }
-    }
-    last=now;
+  return {resize,draw(phase,mouse,strength,tap){
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform1f(u.diameter,Math.max(1.4,height*ratio*.73/Math.sqrt(count)));
-    gl.uniform1f(u.time,now*.001);
     gl.uniform1f(u.phase,phase);
-    gl.uniform1f(u.away,away);
     gl.uniform2f(u.mouse,mouse.x,mouse.y);
-    gl.uniform1f(u.force,mouse.strength);
-    gl.uniform3f(u.tap,mouse.tapX||0,mouse.tapY||0,mouse.tapped?(now-mouse.tapped)/780:-1);
+    gl.uniform1f(u.force,strength);
+    gl.uniform3f(u.tap,mouse.tapX||0,mouse.tapY||0,tap);
     gl.uniform1f(u.light,root.dataset.theme==='light'?1:0);
     gl.drawArrays(gl.POINTS,0,count);
   },dispose(){gl.deleteBuffer(buffer);gl.useProgram(null);gl.deleteProgram(program)}};
@@ -413,17 +415,21 @@ function pointRenderer(canvas,photo){
     reveal.setAttribute('aria-pressed',show);
     if(!show&&photoVisible){photoVisible=false;if(inView)refresh()}
   }
+  function schedulePhoto(){
+    clearTimeout(hoverTimer);
+    hoverTimer=setTimeout(()=>showPhoto(true),520);
+  }
   reveal.onpointerenter=e=>{
-    if(e.pointerType==='mouse')hoverTimer=setTimeout(()=>showPhoto(true),520);
+    if(e.pointerType==='mouse')schedulePhoto();
   };
   reveal.onpointerleave=e=>{if(e.pointerType==='mouse')showPhoto(false)};
   reveal.onclick=()=>showPhoto(reveal.getAttribute('aria-pressed')!=='true');
   reveal.onblur=()=>showPhoto(false);
   reveal.onkeydown=e=>{if(e.key==='Escape')showPhoto(false)};
-  const mouse={x:0,y:0,strength:0,goal:0,speed:0};
+  const mouse={x:0,y:0,moved:-Infinity,tapped:-Infinity};
   const state={phase:1};
   let renderer,frame,timeline,inView=false,ready=false,away=0,failed=false;
-  let lastDraw=0;
+
   const statement=hero.querySelector('.statement');
   const split=el=>{
     const chars=[...el.textContent].map(c=>{const b=document.createElement('b');b.textContent=c;return b});
@@ -436,20 +442,21 @@ function pointRenderer(canvas,photo){
     const size=parseFloat(getComputedStyle(folio).fontSize);
     if(folio.offsetWidth)hero.style.setProperty('--size',size*width/folio.offsetWidth+'px');
   }
-  function tick(now){
-    mouse.speed=(mouse.speed+(mouse.goal-mouse.strength)*.1)*.72;
-    mouse.strength+=mouse.speed;
-    // Keep motion fluid under input, limit idle GPU work to 30 draws per second.
-    const active=!!timeline||mouse.strength>.01||now-mouse.tapped<800||away>0;
-    if(away===1||photoVisible)return;
-    if(active||now-lastDraw>=32||!lastDraw){
-      renderer.draw(now,state.phase,away,mouse,active);
-      lastDraw=now;
+  function requestDraw(){
+    if(!frame&&renderer&&inView&&!document.hidden&&art.hidden&&!photoVisible&&away<1){
+      frame=requestAnimationFrame(tick);
     }
-    frame=requestAnimationFrame(tick);
+  }
+  function tick(now){
+    frame=0;
+    if(!renderer||!inView||document.hidden||photoVisible||!art.hidden||away>=1)return;
+    const age=still?1:Math.min(1,Math.max(0,(now-mouse.moved)/500));
+    const tap=still?1:(now-mouse.tapped)/650;
+    renderer.draw(state.phase,mouse,1-age*age*(3-2*age),tap);
+    if(age<1||tap<1)requestDraw();
   }
   function refresh(){
-    cancelAnimationFrame(frame);
+    cancelAnimationFrame(frame);frame=0;
     if(!inView&&reveal.getAttribute('aria-pressed')==='true')showPhoto(false);
     if(!ready||!inView||document.hidden||!art.hidden||root.classList.contains('boot'))return;
     // Build buffers just before the particle reveal, after the opening text.
@@ -461,9 +468,7 @@ function pointRenderer(canvas,photo){
     photo.hidden=!!renderer;
     reveal.hidden=byId('original').hidden=!renderer;
 
-    if(!renderer)return;
-    if(still&&!timeline)renderer.draw(0,1,0,{x:0,y:0,strength:0});
-    else tick(performance.now());
+    requestDraw();
   }
   function scroll(){
     if(scrollY>8&&(timeline||root.classList.contains('boot')))return finish();
@@ -489,6 +494,8 @@ function pointRenderer(canvas,photo){
   function play(){
     if(!window.gsap)return finish();
     art.hidden=true;canvas.hidden=false;
+    showPhoto(false);
+    mouse.moved=mouse.tapped=-Infinity;
     hero.classList.add('playing');
     byId('alternate').textContent='View original chrome sculpture';
     fit();
@@ -525,7 +532,7 @@ function pointRenderer(canvas,photo){
       .fromTo(navItems,{opacity:0,y:-9},{opacity:1,y:0,stagger:.055,duration:.44},4)
       .fromTo(details,{yPercent:110,opacity:0},{yPercent:0,opacity:1,stagger:.1,duration:.55},3.79)
       .fromTo(phrases,{opacity:0},{opacity:1,duration:.55,stagger:.15},5.22)
-      .to(state,{phase:1,duration:2.22,ease:'none'},3.65);
+      .to(state,{phase:1,duration:1.65,ease:'none',onUpdate:requestDraw},4.15);
     for(const [i,el] of source.entries()){
       const rect=sourceBoxes[i];
       const left=i<3;
@@ -575,20 +582,22 @@ function pointRenderer(canvas,photo){
     if(still||timeline||e.pointerType==='mouse'||e.target.closest('a,button'))return;
     mouse.tapX=e.clientX;
     mouse.tapY=e.clientY-hero.getBoundingClientRect().top;
-    mouse.tapped=performance.now();
+    mouse.tapped=performance.now();requestDraw();
   },{passive:true});
   hero.addEventListener('pointermove',e=>{
-    mouse.x=e.clientX;mouse.y=e.clientY+scrollY;mouse.goal=1;
-  });
-  hero.addEventListener('pointerleave',()=>mouse.goal=0);
-  hero.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')mouse.goal=0});
-  hero.addEventListener('pointercancel',()=>mouse.goal=0);
+    if(still||timeline||e.pointerType!=='mouse'||!art.hidden)return;
+    mouse.x=e.clientX;mouse.y=e.clientY+scrollY;mouse.moved=performance.now();
+    requestDraw();
+    if(e.target===reveal&&reveal.getAttribute('aria-pressed')!=='true'){
+      schedulePhoto();
+    }
+  },{passive:true});
   new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;refresh()}).observe(hero);
   canvas.addEventListener('webglcontextlost',e=>{
-    e.preventDefault();cancelAnimationFrame(frame);renderer=null;failed=true;reveal.hidden=byId('original').hidden=true;photo.hidden=!art.hidden;
+    e.preventDefault();cancelAnimationFrame(frame);frame=0;renderer=null;failed=true;reveal.hidden=byId('original').hidden=true;photo.hidden=!art.hidden;
   });
   canvas.addEventListener('webglcontextrestored',()=>{failed=false;refresh()});
-  addEventListener('pagehide',()=>{cancelAnimationFrame(frame);renderer?.dispose();renderer=null});
+  addEventListener('pagehide',()=>{cancelAnimationFrame(frame);frame=0;renderer?.dispose();renderer=null});
   addEventListener('pageshow',refresh);
   photo.decode().then(()=>{
     // Let a cached visit paint the real fallback before compiling WebGL.
