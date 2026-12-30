@@ -21,11 +21,17 @@ async function check(browser,origin,width){
     reducedMotion:width===768?'reduce':'no-preference'
   });
   const errors = [];
-  page.setDefaultTimeout(12000);
+  page.setDefaultTimeout(30000);
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
-  await page.goto(origin);
+  // Hold one lazy asset so the loading state is observable even on localhost.
+  let releaseImage;
+  if(width===768){
+    const gate=new Promise(resolve=>{releaseImage=resolve});
+    await page.route('**/foodhub.jpg',async route=>{await gate;await route.continue()});
+  }
+  await page.goto(origin,{waitUntil:'domcontentloaded'});
   const skip=page.locator('#skipFilm');
   if(width===768)assert(await skip.isHidden());
   else{
@@ -36,7 +42,7 @@ async function check(browser,origin,width){
   }
   await page.locator('#replay').waitFor();
   assert.equal(await page.locator('#folio').textContent(),'PORTFOLIO');
-  assert.equal(await page.locator('a[download]').count(),1);
+  assert.equal(await page.locator('.actions a[download]').count(),1);
   assert.equal(await page.locator('#demo').count(),0);
   assert(await page.locator('.actions a[href="#work"]').isVisible());
   assert(await page.evaluate(()=>{
@@ -45,13 +51,26 @@ async function check(browser,origin,width){
       [...document.querySelectorAll('.role a')].every(a=>a.getBoundingClientRect().right<=r.right+1);
   }));
   if(process.env.QA_CAPTURE)await page.screenshot({path:'.qa/current'+width+'.jpg'});
+  if(width===768){
+    const shot=page.locator('img[src="foodhub.jpg"]');
+    await shot.scrollIntoViewIfNeeded();
+    const before=await shot.boundingBox();
+    assert(await shot.evaluate(el=>el.classList.contains('skeleton')&&getComputedStyle(el).animationName==='none'));
+    releaseImage();
+    await shot.evaluate(el=>el.decode());
+    assert(await shot.evaluate(el=>!el.classList.contains('skeleton')));
+    const after=await shot.boundingBox();
+    assert.equal(before.height,after.height);
+    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  }
   if(width===390){
     await page.touchscreen.tap(195,310);
     assert.equal(await page.evaluate(()=>scrollY),0);
+    assert.equal(await page.getAttribute('#reveal','aria-pressed'),'true');
     await page.tap('#menu');
     await page.tap('#links a[href="#skills"]');
     await page.waitForFunction(()=>Math.abs(document.querySelector('#skills').getBoundingClientRect().top)<140);
-    await page.waitForSelector('.orbit li.enter');
+    await page.waitForSelector('.skill.enter');
     if(process.env.QA_CAPTURE){
       await page.waitForTimeout(900);
       await page.screenshot({path:'.qa/mobile-skills.jpg'});
@@ -121,12 +140,12 @@ async function check(browser,origin,width){
     await page.getByRole('button',{name:'Switch to dark mode'}).press('Enter');
     assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
     await page.emulateMedia({reducedMotion:'reduce'});
-    for(const id of ['about','skills','work','experience','contact','top']){
+    for(const id of ['about','skills','work','experience','playground','contact','top']){
       if(mobile)await page.click('#menu');
       await page.click('#links a[href="#'+id+'"]');
       await page.waitForFunction(id=>Math.abs(document.getElementById(id).getBoundingClientRect().top)<150,id);
     }
-    const [download]=await Promise.all([page.waitForEvent('download'),page.click('a[download]')]);
+    const [download]=await Promise.all([page.waitForEvent('download'),page.click('.actions a[download]')]);
     assert.equal(download.suggestedFilename(),'Krushna-Narwade.pdf');
     assert.equal(fs.readFileSync(await download.path()).subarray(0,5).toString(),'%PDF-');
     for(const row of await page.locator('#work details').all()){
@@ -139,14 +158,39 @@ async function check(browser,origin,width){
     }
     assert.equal(await page.locator('#work .source').count(),7);
     assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
+    await page.locator('.skill button').nth(1).click();
+    assert.equal(await page.getAttribute('[aria-controls=tools2]','aria-expanded'),'true');
+    await page.locator('#bugs').evaluate(el=>el.scrollIntoView({block:'center'}));
+    await page.click('#play');
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForFunction(()=>/Score [1-9]/.test(document.querySelector('#score').textContent));
+    await page.click('#play');
+    assert.equal(await page.getAttribute('#bugs','data-state'),'paused');
+    await page.click('#restart');
+    await page.click('#exit');
+    assert.equal(await page.getAttribute('#bugs','data-state'),'idle');
+    await page.click('.draft summary');
     await page.fill('#task','Website & CRM');
     await page.fill('#timeline','Next month');
     const draft=new URL(await page.getAttribute('#contactLink','href'));
     assert.equal(draft.protocol,'mailto:');
     assert.match(draft.searchParams.get('body'),/Website & CRM[\s\S]+Next month/);
+    // Score with the accessible controls, then verify skip cannot claim a win.
+    await page.click('#launch');
+    await page.locator('#grip').press('Space');
+    await page.waitForFunction(()=>document.querySelector('#baskets').textContent==='1/7');
+    assert.equal(await page.locator('#made path').count(),1);
+    assert.equal(await page.locator('#attempts').textContent(),'1 shot');
+    await page.click('#bypass');
+    await page.locator('#rematch').waitFor();
+    assert.equal(await page.locator('#made path').count(),7);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('knHoopsBest')),null);
+    await page.click('#rematch');
+    assert.equal(await page.locator('#made path').count(),0);
+    assert.equal(await page.locator('#baskets').textContent(),'0/7');
     await inspectFooter('dark');
     assert.equal(await mark.evaluate(el=>el.getAnimations({subtree:true}).length),0);
-    await page.click('footer a[href="#top"]');
+    await page.click('.footer-links a[href="#top"]');
     await page.waitForFunction(()=>scrollY<2);
     if(process.env.QA_CAPTURE){
       await page.locator('#work article').first().evaluate(el=>el.scrollIntoView());
@@ -163,7 +207,7 @@ server.listen(0,'127.0.0.1',async()=>{
   let browser;
   try{
     browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
-    for(const width of [360,390,768,1024,1440,1920]){
+    for(const width of [360,390,768,1024,1366,1440,1920]){
       await check(browser,'http://127.0.0.1:'+server.address().port,width);
     }
   }catch(err){console.error(err);process.exitCode=1}

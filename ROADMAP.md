@@ -2,7 +2,64 @@
 
 Hosting on Render · GitHub Actions checks main before deployment
 
-## Footer redesign · local update
+## Release approved · 30 December 2026
+
+- Publish the portfolio redesign, Break the Bugs and Shoot My Name through GitHub CI and Render. This approval supersedes the earlier local-only holds below.
+- Added theme-aware image skeletons for the hero portrait, About portrait and project previews. Slow images retain their layout and reduced-motion mode disables the shimmer.
+- Local checks passed for the 31-file export, Python tests and delayed image loading. Track the release through GitHub Actions and verify the published assets on Render.
+
+## Approved footer game · 30 December 2026
+
+| Scope | Implementation | Verification | Release |
+| --- | --- | --- | --- |
+| Shoot My Name using the existing KRUSHNA lettering | Implemented | Passed local build and Chrome tests | Local only |
+
+- Reused the footer SVG paths for all seven projectiles. Added the pull-back guide, collisions, net response, letter placement, finish sequence, keyboard controls, muted audio, automatic demo, skip and reset.
+- Best score counts the fewest shots needed to finish seven letters. Demos and skips do not set records.
+- Tested real browser input at 360, 390, 768, 1024, 1366 and 1920 CSS pixels. Completed seven-letter rounds at 390 and 1366. Verified one increment per basket, replay, reset during flight, skip, demo, sound toggle and assistance after three misses.
+- Checked the trajectory samples against the fixed-step solver and tested the rim, board, floor and upward crossings. The 31-file export, both Python tests and seven-width portfolio regression suite passed.
+- Physical phone performance and sustained 60 FPS remain unmeasured. No push or deployment.
+
+Keep the existing playground and footer links. Use the supplied WhatsApp interaction recording. The separately named VID recording and HTML prototype were unavailable.
+
+## Approved work · 29 December 2026
+
+Record each new request here when Krushna approves it. Include the date, scope, current state and evidence. Keep proposals separate until approved. Track local implementation, verification and publication independently. A checked implementation item does not imply deployment.
+
+### Skeleton structure
+
+| Approved scope | Implementation | Verification | Release |
+| --- | --- | --- | --- |
+| Record approved requests and keep their status current | Done | Reviewed this log | Local only |
+| Cinematic intro, square particle portrait, photo reveal, navigation and typography | Implemented | Chrome intro, skip, replay, tap and photo fade | Local only |
+| Editorial About, six expertise rows and six featured projects | Implemented | Visual review, accordion and case studies | Local only |
+| Break the Bugs with keyboard, pointer and touch input | Implemented | Chrome score, pause, restart and exit | Local only |
+| Expandable experience, contact panel and outlined footer | Implemented | Timeline, contact draft and footer controls | Local only |
+| Static build, mobile layout and accessibility checks | Implemented | Build, two Python tests, Chrome and axe | Local only |
+
+### Verification · 30 December 2026
+
+- Exported 29 files with the existing Render build. Both Python tests passed. The deployment configuration is unchanged.
+- Reviewed section captures and passed browser-check.cjs at 360, 390, 768, 1024, 1366, 1440 and 1920 CSS pixels. No console errors or failed resource requests were recorded by the suite.
+- Tested navigation, reduced motion, theme persistence, the PDF download, project details, game controls and local email draft. At 390px the monochrome reveal fully replaces the particles. Automated axe scans reported no violations in either theme at that width.
+- Real phone performance, sustained frame rate on integrated graphics, a full game victory and manual screen reader checks remain unverified.
+- Local revision only. No push, CI run on GitHub or Render release for this revision.
+
+### Waiting for evidence or assets
+
+- Confirm the Shree Sai Developers role, dates and testing responsibilities before adding employment history. Supply credential verification URLs if available.
+- Use verified screenshots for PulseCheck and Deepfake Detection when supplied. Until then show labeled repository excerpts. Replace the InsureReminder dashboard crop with a native phone capture when available.
+- Add demo links only for verified public deployments. No public WhatsApp number was provided.
+- Only the written brief arrived in the latest attachment folder. Compare with the four intended screenshots if supplied.
+- Push and Render deployment require separate approval for this revision.
+
+### Suggestions awaiting approval
+
+No new proposals approved beyond the scope above.
+
+## Earlier work and release notes
+
+### Footer redesign · local update
 
 - [x] Replace the letter wave with an angular SVG signature. Trace the outline on entry and sweep a reflection across the metal on touch or mouse movement.
 - [x] Verify the design in light and dark mode on a phone-sized viewport and keep the name visible with reduced motion.

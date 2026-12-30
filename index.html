@@ -23,12 +23,12 @@
 <script defer src="gsap.min.js"></script>
 <script src="site.js" defer></script>
 <script src="journey.js" defer></script>
-<link rel="icon" href="data:,"></head>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="shoot.css"></head>
 <body id="top">
 
 <a class="skip" href="#work">Skip to work</a>
 <header><nav class="wrap"><a class="logo" href="#top"><svg class="kn" viewBox="0 0 64 40" width="52" aria-hidden="true"><path d="M4 3V37 M28 3L6 20L28 37V3L59 37V3" stroke="currentColor" fill="none" stroke-width="6" stroke-linejoin="bevel"/></svg>Krushna Narwade</a>
-<div class="links" id="links"><a href="#top" aria-current="location">Home</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#contact">Contact</a></div>
+<div class="links" id="links"><a href="#top" aria-current="location">Home</a><a href="#about">About</a><a href="#skills">Expertise</a><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#playground">Playground</a><a href="#contact">Contact</a></div>
 <button id="commands" aria-label="Open commands (Ctrl K)"><span>Ctrl K</span><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14 17.5h7M17.5 14v7"/></svg></button>
 <button type="button" id="theme" aria-label="Switch to light mode" title="Switch to light mode">
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -42,8 +42,10 @@
 <feTurbulence type="fractalNoise" baseFrequency=".008 .029" numOctaves="1" result="noise"/>
 <feDisplacementMap in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <div class="hero">
+<canvas id="original" hidden aria-hidden="true"></canvas>
+<button id="reveal" hidden aria-label="Show monochrome portrait" aria-pressed="false"></button>
 <canvas id="portrait" aria-hidden="true"></canvas>
-<img id="fallback" src="portrait.webp" alt="Krushna Narwade" fetchpriority="high">
+<img id="fallback" width="864" height="747" src="portrait.webp" alt="Krushna Narwade" fetchpriority="high">
 <div id="art" aria-hidden="true" hidden><canvas></canvas></div>
 <div class="kinetic" aria-hidden="true"><div id="pivot"><div></div></div><div id="name">KRUSHNA</div></div>
 <div class="film-meter" aria-hidden="true"><div></div></div>
@@ -51,64 +53,74 @@
 <div class="billboard">
 <h1 aria-label="Krushna Narwade Portfolio"><span id="folio" aria-hidden="true">PORTFOLIO</span></h1>
 <div class="role"><div><strong>Python Full Stack</strong> <em>Developer</em></div>
-<div class="actions"><a href="#work">View Projects ↗</a><a href="#contact">Contact</a></div></div>
+<div class="actions"><a href="#work">View Projects</a><a href="Krushna-Narwade.pdf" download>Download Resume</a><a href="#contact">Contact Me</a></div></div>
 </div>
 <button id="skipFilm" hidden>Skip Intro ↗</button>
 <button id="replay">↻ Replay intro</button>
 </div>
 <section id="about"><div class="wrap project">
-<div><div class="index">01 / About me</div><h2>Hi, I'm Krushna.</h2>
-<p>Available for freelance work · Pune, India</p><p>I build web applications that turn complex workflows into simple experiences.</p><p>I'm a full-stack developer based in Pune. I build booking platforms, customer management tools and dashboards with Python, React and Node.js.</p>
-<p>I start with the work people repeat every day, like checking policy dates or approving bookings, and design around the decisions they need to make.</p><a href="https://www.linkedin.com/in/krushna-narwade">LinkedIn ↗</a><div class="buttons"><a class="button" href="Krushna-Narwade.pdf" download>Download Resume ↓</a><a href="#services">Services ↘</a></div></div>
+<div><div class="index">01 / About me</div><h2>Behind the <em>Code.</em></h2>
+<p>I'm Krushna Narwade, a Python full stack developer based in Pune, India.</p>
+<p>I studied computer science in Jalna and now pursue my MCA in Pune. I build tools around everyday decisions, like which policy needs a reminder today and which booking needs approval.</p>
+<p>I'm exploring how cloud services, data analysis and AI can help small teams automate repetitive work.</p>
+<div class="buttons"><a href="Krushna-Narwade.pdf" download>Resume ↓</a><a href="https://www.linkedin.com/in/krushna-narwade">LinkedIn ↗</a><a href="#services">Services ↘</a></div></div>
 <figure><img loading="lazy" src="portrait.webp" width="864" height="747" alt="Krushna Narwade"></figure>
 </div>
-</section><section id="skills"><div class="wrap"><div class="index">02 / Skills</div><h2>My toolkit</h2><div class="orbit"><svg viewBox="0 0 64 40" width="52" aria-hidden="true"><path d="M4 3V37 M28 3L6 20L28 37V3L59 37V3" stroke="currentColor" fill="none" stroke-width="6" stroke-linejoin="bevel"/></svg><ul><li tabindex="0" style="--i:0"><b>&lt;/&gt;</b><strong>Frontend</strong>JavaScript · React · TypeScript<small>TurfHub booking interface</small></li><li tabindex="0" style="--i:1"><b>{}</b><strong>Backend</strong>Python · FastAPI · Flask · Node.js · Express · REST APIs<small>InsureReminder and TurfHub APIs</small></li><li tabindex="0" style="--i:2"><b>SQL</b><strong>Database</strong>SQL · SQLite · MySQL · MongoDB<small>SQLite billing records for hotel staff</small></li><li tabindex="0" style="--i:3"><b>☁</b><strong>Cloud</strong>AWS · Firebase · Render<small>TurfHub authentication and deployment</small></li><li tabindex="0" style="--i:4"><b>AI</b><strong>AI & analytics</strong>NLP · Tesseract OCR<small>Résumé analysis and policy imports</small></li><li tabindex="0" style="--i:5"><b>>_</b><strong>Developer tools</strong>Git · Docker · pytest<small>TurfHub workflow tests with pytest</small></li></ul></div></div></section>
+</section><section id="skills"><div class="wrap"><div class="index">02 / Expertise</div><h2>Technical <em>expertise.</em></h2><div class="skills"><div class="skill"><h3><button aria-expanded="true" aria-controls="tools1"><small>01</small>Frontend Development<span aria-hidden="true">+</span></button></h3>
+<div id="tools1"><div><strong>HTML · CSS · JavaScript · Bootstrap · React</strong><p>Build searchable interfaces for staff managing records. <a href="#case3">Student Registration System ↗</a></p></div></div></div>
+<div class="skill"><h3><button aria-expanded="false" aria-controls="tools2"><small>02</small>Backend Development<span aria-hidden="true">+</span></button></h3>
+<div id="tools2" inert><div><strong>Python · Flask · FastAPI · REST APIs</strong><p>Connect background checks to a monitoring dashboard. <a href="#case4">PulseCheck ↗</a></p></div></div></div>
+<div class="skill"><h3><button aria-expanded="false" aria-controls="tools3"><small>03</small>Database Management<span aria-hidden="true">+</span></button></h3>
+<div id="tools3" inert><div><strong>MySQL · SQLite · SQLAlchemy</strong><p>Store customer records and validate imports before saving. <a href="#case1">InsureReminder ↗</a></p></div></div></div>
+<div class="skill"><h3><button aria-expanded="false" aria-controls="tools4"><small>04</small>Cloud and Deployment<span aria-hidden="true">+</span></button></h3>
+<div id="tools4" inert><div><strong>AWS Academy · Render · GitHub</strong><p>Publish static builds after automated checks pass. <a href="#top">Portfolio ↗</a></p></div></div></div>
+<div class="skill"><h3><button aria-expanded="false" aria-controls="tools5"><small>05</small>Data Analytics and AI<span aria-hidden="true">+</span></button></h3>
+<div id="tools5" inert><div><strong>Pandas · NumPy · Matplotlib · Machine learning</strong><p>Compare image features with frequency patterns. <a href="#case6">Deepfake Detection ↗</a></p></div></div></div>
+<div class="skill"><h3><button aria-expanded="false" aria-controls="tools6"><small>06</small>Software Testing<span aria-hidden="true">+</span></button></h3>
+<div id="tools6" inert><div><strong>Manual testing · Test cases · Bug reporting · Postman · pytest</strong><p>Check authentication, booking requests and permissions. <a href="#case7">TurfHub ↗</a></p></div></div></div>
+</div></div></section>
 <section id="work"><div class="wrap">
 <div class="index">03 / Selected work</div>
-<div class="project">
-<div><h2>InsureReminder</h2><p>A renewal CRM for insurance agents. It brings expiring policies into one queue so an agent can decide who to call next and prepare a reminder in the customer's language.</p>
-<details><summary>Case study</summary><p>When policy dates are scattered across scans and spreadsheets, agents can miss renewals. I built a review step between upload and import. Agents can map spreadsheet columns, correct individual rows and check for duplicates before saving the batch in one transaction.</p><ul><li>Review scanned policies and spreadsheet imports</li><li>Preview English, Hindi and Marathi messages</li><li>Track follow-ups and preserve renewal history</li></ul></details>
-<div class="tags"><span>Python</span><span>Flask</span><span>SQLite</span><span>Tesseract OCR</span></div>
-<div class="buttons"><a class="outline" href="insurereminder.png">Full screenshot ↗</a><a class="source" href="https://github.com/krushnanarwade/InsureReminder" aria-label="View InsureReminder on GitHub">GitHub ↗</a></div></div>
-<a class="shot" href="insurereminder.png"><img loading="lazy" width="1440" height="1660" src="dashboard.webp" alt="InsureReminder dashboard with a chart of pending contacts and a renewal queue"></a>
-</div>
-<div class="cards projects">
-<article>
-<div><b>02 / Monitoring</b><h3>PulseCheck</h3><div class="tags"><span>FastAPI</span><span>React</span><span>BeautifulSoup</span></div></div>
-<div><p>A site can respond normally while its links lead to missing pages. PulseCheck reports both problems separately.</p><div class="project-links"><details><summary>Case study</summary><p>A scheduled FastAPI task measures response time and parses page links with BeautifulSoup. It resolves relative URLs before checking destinations and records failures for review. Alerts can go to Slack or Discord.</p></details>
-<a class="source" href="https://github.com/krushnanarwade/pulse_checker" aria-label="View PulseCheck on GitHub">GitHub ↗</a></div></div>
-</article>
-<article>
-<div><b>03 / Booking platform</b><h3>TurfHub</h3><div class="tags"><span>React</span><span>TypeScript</span><span>Express</span><span>Firebase</span></div></div>
+<h2>Selected <em>projects.</em></h2>
+<article class="feature" id="case1">
+<div class="studio"><a class="device shot" href="insurereminder.png"><img loading="lazy" width="1440" height="1660" src="dashboard.webp" alt="InsureReminder dashboard with a chart of pending contacts and a renewal queue"><span class="phone" aria-hidden="true"></span></a></div>
+<div class="copy"><b>01 / Insurance CRM</b><h3>Insure<em>Reminder</em></h3><p>Agents manage customers, import Excel records and prepare WhatsApp reminders. InsureReminder brings expiring policies into one queue so an agent can decide who to call next and prepare a reminder in the customer's language.</p><div class="tags"><span>Python</span><span>Flask</span><span>SQLite</span><span>Tesseract OCR</span></div>
+<div class="project-links"><a class="source" href="https://github.com/krushnanarwade/InsureReminder" aria-label="View InsureReminder on GitHub">GitHub ↗</a><details><summary>View case study</summary><p>When policy dates are scattered across scans and spreadsheets, agents can miss renewals. I built a review step between upload and import. Agents can map spreadsheet columns, correct individual rows and check for duplicates before saving the batch in one transaction.</p><ul><li>Review scanned policies and spreadsheet imports</li><li>Preview English, Hindi and Marathi messages</li><li>Track follow-ups and preserve renewal history</li></ul></details></div></div></article>
+<article class="feature" id="case2">
+<div class="studio"><a class="device shot" href="foodhub.jpg"><img loading="lazy" decoding="async" src="foodhub.jpg" width="1200" height="860" alt="Open full FoodHub screenshot"></a></div>
+<div class="copy"><b>02 / FoodHub</b><h3>Restaurant <em>Billing System</em></h3><p>Restaurant staff can maintain a menu, take orders and review sales from one dashboard.</p><div class="tags"><span>Flask</span><span>SQLite</span></div>
+<div class="project-links"><a class="source" href="https://github.com/krushnanarwade/Restaurant-Billing-System" aria-label="View FoodHub on GitHub">GitHub ↗</a><details><summary>View case study</summary><p>I validate prices and quantities before calculating bills and keep orders and customer records in SQLite. The reports summarize sales, order counts and average order value.</p></details></div></div></article>
+<article class="feature" id="case3">
+<div class="studio"><a class="device shot" href="students.jpg"><img loading="lazy" decoding="async" src="students.jpg" width="1200" height="860" alt="Open full Student Registration System screenshot"></a></div>
+<div class="copy"><b>03 / Education</b><h3>Student <em>Registration System</em></h3><p>Staff sign in to register students, search records, update details and delete outdated entries.</p><div class="tags"><span>Python</span><span>Flask</span><span>SQLite</span></div>
+<div class="project-links"><a class="source" href="https://github.com/krushnanarwade/student-registration-system" aria-label="View Student Registration System on GitHub">GitHub ↗</a><details><summary>View case study</summary><p>The Flask dashboard reads the total from SQLite. A search field narrows the student list, and the edit route updates the selected record by ID.</p></details></div></div></article>
+<article class="feature" id="case4">
+<div class="studio"><a class="device code" href="https://github.com/krushnanarwade/pulse_checker"><span>● ● ●　 checker.py / source excerpt</span><pre>joined = urljoin(base_url, link)
+parsed = urlparse(joined)
+if parsed.scheme not in ("http", "https"):
+    return None</pre></a></div>
+<div class="copy"><b>04 / Uptime &amp; Link Checker</b><h3>Pulse<em>Check</em></h3><p>A site can respond normally while its links lead to missing pages. PulseCheck reports both problems separately.</p><div class="tags"><span>FastAPI</span><span>React</span><span>BeautifulSoup</span></div>
+<div class="project-links"><a class="source" href="https://github.com/krushnanarwade/pulse_checker" aria-label="View PulseCheck on GitHub">GitHub ↗</a><details><summary>View case study</summary><p>A scheduled FastAPI task measures response time and parses page links with BeautifulSoup. It resolves relative URLs before checking destinations and records failures for review. Alerts can go to Slack or Discord.</p></details></div></div></article>
+<article class="feature" id="case5">
+<div class="studio"><a class="device shot" href="analyzer.jpg"><img loading="lazy" decoding="async" src="analyzer.jpg" width="1200" height="860" alt="Open full AI Resume Analysis Tool screenshot"></a></div>
+<div class="copy"><b>05 / Document analysis</b><h3>AI Resume <em>Analyzer</em></h3><p>Students upload a PDF and get feedback on skills and wording alongside an estimated applicant tracking score.</p><div class="tags"><span>Python</span><span>Flask</span><span>SQLite</span></div>
+<div class="project-links"><a class="source" href="https://github.com/krushnanarwade/ai-resume-analyzer" aria-label="View AI Resume Analysis Tool on GitHub">GitHub ↗</a><details><summary>View case study</summary><p>Flask extracts text from the PDF before requesting an AI analysis. Students can revisit past reports in SQLite. The score is a guide for editing a résumé, not a hiring prediction.</p></details></div></div></article>
+<article class="feature" id="case6">
+<div class="studio"><a class="device code" href="https://github.com/krushnanarwade/deepfake-detection-spatial-frequency-fusion"><span>● ● ●　 fusion.py / source excerpt</span><pre>@dataclass
+class FusionConfig:
+    weight: float = 0.6
+    threshold: float = 0.5</pre></a></div>
+<div class="copy"><b>06 / Computer vision</b><h3>Deepfake <em>Detection</em></h3><p>This research prototype looks for signs of image manipulation in both facial appearance and frequency patterns.</p><div class="tags"><span>Python</span><span>MobileNetV2</span><span>SVM</span></div>
+<div class="project-links"><a class="source" href="https://github.com/krushnanarwade/deepfake-detection-spatial-frequency-fusion" aria-label="View Deepfake Detection on GitHub">GitHub ↗</a><details><summary>View case study</summary><p>I combined a MobileNetV2 image classifier with a separate SVM trained on discrete cosine transform features. The fusion module weights their probabilities before applying a threshold. The Streamlit interface checks for trained models before showing a prediction.</p></details></div></div></article>
+<div class="cards projects"><article id="case7">
+<div><b>07 / Booking platform</b><h3>TurfHub</h3><div class="tags"><span>React</span><span>TypeScript</span><span>Express</span><span>Firebase</span></div></div>
 <div><p>Players browse available slots and book a turf. Owners review requests, and admins approve new owners.</p><div class="project-links"><details><summary>Case study</summary><p>I separated sign-in from owner approval. Firebase handles Google and phone authentication, while Express checks the session and role before allowing protected actions. I used pytest and TypeScript checks during development.</p></details>
 <a class="source" href="https://github.com/krushnanarwade/turf-booking-system-1-" aria-label="View TurfHub on GitHub">GitHub ↗</a></div></div>
-</article>
-<article>
-<div><b>04 / AI &amp; language</b><h3>AI Resume Analysis Tool</h3><div class="tags"><span>Python</span><span>Flask</span><span>SQLite</span></div></div>
-<div><p>Students upload a PDF and get feedback on skills and wording alongside an estimated applicant tracking score.</p><div class="project-links"><details><summary>Case study</summary><p>Flask extracts text from the PDF before requesting an AI analysis. Students can revisit past reports in SQLite. The score is a guide for editing a résumé, not a hiring prediction.</p><a class="preview" href="analyzer.jpg"><img loading="lazy" decoding="async" src="analyzer.jpg" width="1200" height="860" alt="Open full AI Resume Analysis Tool screenshot"></a></details>
-<a class="source" href="https://github.com/krushnanarwade/ai-resume-analyzer" aria-label="View AI Resume Analysis Tool on GitHub">GitHub ↗</a></div></div>
-</article>
-<article>
-<div><b>05 / Computer vision</b><h3>Deepfake Detection</h3><div class="tags"><span>Python</span><span>MobileNetV2</span><span>SVM</span></div></div>
-<div><p>This research prototype looks for signs of image manipulation in both facial appearance and frequency patterns.</p><div class="project-links"><details><summary>Case study</summary><p>I combined a MobileNetV2 image classifier with a separate SVM trained on discrete cosine transform features. The fusion module weights their probabilities before applying a threshold. The Streamlit interface checks for trained models before showing a prediction.</p></details>
-<a class="source" href="https://github.com/krushnanarwade/deepfake-detection-spatial-frequency-fusion" aria-label="View Deepfake Detection on GitHub">GitHub ↗</a></div></div>
-</article>
-<article>
-<div><b>06 / Restaurant billing</b><h3>FoodHub</h3><div class="tags"><span>Flask</span><span>SQLite</span></div></div>
-<div><p>Restaurant staff can maintain a menu, take orders and review sales from one dashboard.</p><div class="project-links"><details><summary>Case study</summary><p>I validate prices and quantities before calculating bills and keep orders and customer records in SQLite. The reports summarize sales, order counts and average order value.</p><a class="preview" href="foodhub.jpg"><img loading="lazy" decoding="async" src="foodhub.jpg" width="1200" height="860" alt="Open full FoodHub screenshot"></a></details>
-<a class="source" href="https://github.com/krushnanarwade/Restaurant-Billing-System" aria-label="View FoodHub on GitHub">GitHub ↗</a></div></div>
-</article>
-<article>
-<div><b>07 / Education</b><h3>Student Registration System</h3><div class="tags"><span>Python</span><span>Flask</span><span>SQLite</span></div></div>
-<div><p>Staff can register students, look up an existing record and correct it without entering the student again.</p><div class="project-links"><details><summary>Case study</summary><p>The Flask dashboard reads the total from SQLite. A search field narrows the student list, and the edit route updates the selected record by ID.</p><a class="preview" href="students.jpg"><img loading="lazy" decoding="async" src="students.jpg" width="1200" height="860" alt="Open full Student Registration System screenshot"></a></details>
-<a class="source" href="https://github.com/krushnanarwade/student-registration-system" aria-label="View Student Registration System on GitHub">GitHub ↗</a></div></div>
-</article>
-<article>
+</article><article>
 <div><b>08 / Hospitality</b><h3>Hotel Management System</h3><div class="tags"><span>Python</span><span>Flask</span><span>SQLite</span></div></div>
 <div><p>Hotel and restaurant staff can manage orders, billing and customer records in one Flask application.</p><div class="project-links"><details><summary>Case study</summary><p>I designed a normalized SQLite database and wrote SQL queries to create, retrieve, update and delete records.</p></details>
 </div></div>
-</article>
-</div></div></section>
+</article></div></div></section>
 <section id="services"><div class="wrap"><div class="index">04 / Services</div><h2>What I can build for you</h2>
 <div class="cards"><div><b>01</b><h3>Custom CRMs</h3><p>Keep customers, conversations and next steps together. Give your team a daily queue that reflects how you handle leads.</p></div>
 <div><b>02</b><h3>Document processing</h3><p>Extract fields from scans and spreadsheets, flag missing data and review corrections before importing.</p></div>
@@ -137,7 +149,7 @@
 <article data-stage="Building">
 <div>03 / Mentorship &amp; Evaluation Program</div>
 <h3>XDE Studios Pvt. Ltd.</h3>
-<p>I built and deployed a web application, connecting the interface to the backend and adding authentication and AI features.</p>
+<details><summary>Development responsibilities</summary><p>I built and deployed a web application, connecting the interface to the backend and adding authentication and AI features.</p></details>
 <a href="https://xdestudios.com/">Visit XDE Studios ↗</a>
 </article>
 <article data-stage="Specialization">
@@ -150,16 +162,80 @@
 </div>
 </div>
 </section>
-<section id="contact"><div class="wrap"><div class="index">06 / Contact</div><a class="signature" href="#top" aria-label="Krushna Narwade · return to top"><svg class="kn" viewBox="0 0 64 40" width="52" aria-hidden="true"><path d="M4 3V37 M28 3L6 20L28 37V3L59 37V3" stroke="currentColor" fill="none" stroke-width="6" stroke-linejoin="bevel"/></svg></a><h2>LET'S BUILD<br>SOMETHING GREAT.</h2>
-<div class="buttons"><a href="mailto:krushnanarwade7781@gmail.com">krushnanarwade7781@gmail.com</a><button id="copyEmail">Copy email</button><a href="https://github.com/krushnanarwade">GitHub ↗</a><a href="https://www.linkedin.com/in/krushna-narwade">LinkedIn ↗</a></div>
-<p>Tell me about one repetitive task, the tools you use and what you'd like to change.</p><form id="enquiry">
+<section id="playground"><div class="wrap project">
+<div><div class="index">06 / Developer playground</div><h2>BREAK THE<br>BUGS</h2>
+<p id="rules">Clear every pixel. Move with your mouse, drag on the board or use the arrow keys. Space pauses and resumes.</p>
+<pre class="terminal">&gt; python main.py
+&gt; Hello, World!
+&gt; Application running successfully.</pre></div>
+<div class="arcade"><output id="score" aria-live="off"></output>
+<canvas id="bugs" tabindex="0" aria-label="Break the Bugs game board" aria-describedby="rules" width="900" height="585"></canvas>
+<div><button id="play">Play</button><button id="restart">Restart</button><button id="exit">Exit</button></div></div>
+</div></section>
+<section id="contact"><div class="wrap"><div class="index">07 / Contact</div>
+<div class="reach"><div><small>●　Available for freelance work</small>
+<h2>Let's build<br>something <em>together.</em></h2>
+<p>Have a project in mind or an opportunity to discuss? I'd love to hear from you.</p>
+<div class="buttons"><a class="button" href="mailto:krushnanarwade7781@gmail.com">Send Email ↗</a><a href="https://www.linkedin.com/in/krushna-narwade">Connect on LinkedIn ↗</a></div></div>
+<div class="directory"><a href="mailto:krushnanarwade7781@gmail.com">krushnanarwade7781@gmail.com</a><button id="copyEmail">Copy email</button><div id="feedback" role="status"></div>
+<p>Pune, Maharashtra, India</p><a href="https://www.linkedin.com/in/krushna-narwade">LinkedIn ↗</a><a href="https://github.com/krushnanarwade">GitHub ↗</a><a href="Krushna-Narwade.pdf" download>Resume ↓</a></div></div>
+<details class="draft"><summary>Prepare a project brief</summary><form id="enquiry">
 <label>Project type<select id="service"><option>Custom CRM</option><option>Booking platform</option><option>Document processing</option><option>Reporting dashboard</option><option>Other web app</option></select></label>
 <label>What would you like to build?<textarea id="task" rows="3" maxlength="700" placeholder="We currently track leads in Excel and need a shared follow-up queue."></textarea></label>
 <label>Ideal timeline (optional)<input id="timeline" maxlength="80" placeholder="For example, within a month"></label>
 <small>Your draft stays in this browser until you open your email app or copy it. You choose when to send it.</small>
-</form><div class="buttons"><a class="button" id="contactLink" href="mailto:krushnanarwade7781@gmail.com">Open email draft ↗</a><button class="text" id="brief">Copy project brief</button></div><p role="status" id="feedback"></p></div></section>
+</form><div class="buttons"><a class="button" id="contactLink" href="mailto:krushnanarwade7781@gmail.com">Open email draft ↗</a><button class="text" id="brief">Copy project brief</button></div><p id="briefFeedback" role="status"></p></details></div></section>
 </main>
-<footer class="wrap">
+<footer class="wrap" id="signature">
+  <div id="shoot" hidden>
+    <div class="scorebar">
+      <div><span class="court-label">Shoot my name</span><h2>Drag. Aim. Shoot.</h2></div>
+      <div class="tally"><strong id="baskets">0/7</strong><span id="attempts">0 shots</span><span id="record">Best —</span></div>
+    </div>
+    <svg id="court" viewBox="0 0 900 410" aria-hidden="true">
+      <defs>
+        <linearGradient id="chrome-shot" x2=".25" y2="1">
+          <stop stop-color="#fff"/><stop offset=".44" stop-color="#dde1e7"/><stop offset=".49" stop-color="#939fac"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#a1a9b6"/>
+        </linearGradient>
+        <pattern id="mesh" width="20" height="24" patternUnits="userSpaceOnUse">
+          <path d="M0 12L10 0L20 12L10 24Z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        </pattern>
+      </defs>
+      <g class="court-lines" fill="none">
+        <path id="floor-lines"/>
+        <g id="paint"><path d="M-95 380V276H95V380M-270 380Q0 -65 270 380"/><ellipse cy="276" rx="95" ry="40" stroke-dasharray="6 6"/><ellipse cy="332" rx="50" ry="16"/></g>
+      </g>
+      <g id="basket">
+        <g id="rig">
+          <rect x="72" y="-112" width="10" height="136" rx="4" fill="#838992"/>
+          <path d="M49 0H77" stroke="#ff6b21" stroke-width="8"/>
+          <path id="net" d="M-54 0Q-32 42 -32 72Q0 84 32 72Q32 42 54 0Z" fill="url(#mesh)" stroke="currentColor"/>
+          <ellipse rx="54" ry="8" fill="none" stroke="#ff6b21" stroke-width="6"/>
+        </g>
+      </g>
+      <path id="path-dots" fill="none" stroke="#ff9f43" stroke-width="6" stroke-linecap="round"/>
+      <ellipse id="landing" rx="34" ry="7" fill="currentColor" opacity=".13"/>
+      <g id="shot-letter"><g id="glyph" fill-rule="evenodd">
+        <path fill="#596372" transform="translate(0 8)"/>
+        <path fill="url(#chrome-shot)" stroke="#fff" stroke-width="1.6"/>
+      </g></g>
+    </svg>
+    <button id="grip" aria-describedby="shot-help" aria-label="Shoot K"></button>
+    <div class="court-tools">
+      <button id="launch">Play Game</button>
+      <button id="demo-shot">Demo</button>
+      <button id="retry">Reset Game</button>
+      <button id="mute" aria-pressed="false">Sound off</button>
+      <button id="bypass">Skip Game</button>
+    </div>
+    <div id="shot-help">Pull back and release, or use arrow keys to aim and Space to shoot.</div>
+    <div id="callout" role="status"></div>
+  </div>
+  <div id="finish" hidden>
+    <strong id="finish-label"></strong>
+    <h2>You built my name.<br><em>Let's build something together.</em></h2>
+    <div class="court-tools"><a href="#contact">Contact Me</a><button id="rematch">Play Again</button><a href="#top">Back to Top</a></div>
+  </div>
   <svg id="wordmark" viewBox="0 0 768 144" aria-hidden="true" focusable="false">
     <title>KRUSHNA</title>
     <defs>
@@ -193,6 +269,7 @@
       </pattern>
     </defs>
     <use class="plate" href="#letterforms" fill="url(#metal)"/>
+    <g id="made" fill="url(#metal)" fill-rule="evenodd"></g>
     <g clip-path="url(#metal-mask)">
       <rect width="768" height="144" fill="url(#grain-lines)"/>
       <g transform="skewX(-20)">
@@ -201,7 +278,8 @@
     </g>
     <use class="trace" href="#letterforms" fill="none" stroke="var(--rim)" stroke-width=".65"/>
   </svg>
-  <div class="footer-links"><span>Krushna Narwade</span><a href="#top">Back to top ↑</a></div>
+  <div class="footer-links"><a href="#contact">Contact Me</a><span>© <time id="year">2026</time> Krushna Narwade</span><a href="https://github.com/krushnanarwade">GitHub ↗</a><a href="https://www.linkedin.com/in/krushna-narwade">LinkedIn ↗</a><a href="Krushna-Narwade.pdf" download>Resume ↓</a><button id="again">Replay introduction</button><a href="#top">Back to top ↑</a></div>
 </footer>
+<script defer src="shoot.js"></script>
 <dialog aria-label="Commands"><button id="close">Close ×</button><a href="#work">View Projects</a><a href="https://github.com/krushnanarwade">GitHub ↗</a><a href="https://www.linkedin.com/in/krushna-narwade">LinkedIn ↗</a><button id="copyCommand">Copy Email</button><a href="#contact">Contact Me</a><button id="motion">Toggle Motion</button><button id="alternate">View original chrome sculpture</button><output></output></dialog>
-</body></html>
+<script src="game.js" defer></script></body></html>

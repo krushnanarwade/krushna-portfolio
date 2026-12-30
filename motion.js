@@ -6,8 +6,12 @@ function setup(){
   const listen=(el,name,fn)=>el.addEventListener(name,fn,{signal:events.signal});
   const scroll=(trigger,start='top 94%',end='top 54%')=>({trigger,start,end,scrub:.4});
   gsap.from('#about h2',{y:52,letterSpacing:'-.1em',scrollTrigger:scroll('#about h2')});
-  gsap.from('.shot img',{clipPath:'inset(45% 0% 45% 0% round 16px)',scale:1.18,scrollTrigger:scroll('.shot')});
-  gsap.from('#work .project>div',{x:-34,scrollTrigger:scroll('#work .project')});
+  gsap.from('#about p',{y:22,clipPath:'inset(100% 0 0)',stagger:.15,scrollTrigger:scroll('#about')});
+  for(const row of document.querySelectorAll('.feature')){
+    gsap.from(row.querySelector('.studio'),{y:48,rotateX:12,transformPerspective:950,
+      scrollTrigger:scroll(row,'top 95%','top 60%')});
+    gsap.from(row.querySelectorAll('.copy>*'),{y:28,opacity:.15,stagger:.1,scrollTrigger:scroll(row,'top 97%','top 56%')});
+  }
   gsap.utils.toArray('.projects article').forEach((row,i)=>{
     gsap.from(row,{y:40,rotationY:i%2?-7:7,transformPerspective:950,
       scrollTrigger:scroll(row,'top 98%','top 68%')});
@@ -18,7 +22,7 @@ function setup(){
   gsap.utils.toArray('.projects article h3').forEach(title=>{
     gsap.from(title,{clipPath:'inset(0 90% 0 0)',scrollTrigger:scroll(title,'top 99%','top 79%')});
   });
-  gsap.from('.orbit',{scale:.89,rotateX:15,transformPerspective:1200,scrollTrigger:scroll('.orbit')});
+  gsap.from('.skills',{scale:.89,rotateX:15,transformPerspective:1200,scrollTrigger:scroll('.skills')});
   gsap.from('#contact h2',{letterSpacing:'-.11em',scrollTrigger:scroll('#contact h2')});
   document.querySelectorAll('details').forEach(el=>listen(el,'toggle',()=>ScrollTrigger.refresh()));
 
@@ -51,10 +55,11 @@ function setup(){
     listen(el,'pointerleave',()=>target(0,0));
   }
   const displacement=document.querySelector('feDisplacementMap');
-  const images=gsap.utils.toArray('.shot,figure,.preview');
+  const images=gsap.utils.toArray('.device,figure');
   for(const el of images){
     const img=el.querySelector('img');
     listen(el,'pointerenter',()=>{
+      if(!img)return;
       img.style.filter='url(#ripple)';
       gsap.fromTo(displacement,{attr:{scale:28}},{attr:{scale:0},duration:.68,overwrite:true,onComplete:()=>img.style.filter=''});
     });
@@ -62,7 +67,7 @@ function setup(){
       const r=el.getBoundingClientRect();
       el.style.transform='perspective(950px) rotateY('+((e.clientX-r.left)/r.width-.5)*12+'deg) rotateX('+(.5-(e.clientY-r.top)/r.height)*10+'deg)';
     });
-    listen(el,'pointerleave',()=>{el.style.transform='';img.style.filter=''});
+    listen(el,'pointerleave',()=>{el.style.transform='';if(img)img.style.filter=''});
   }
   return ()=>{
     events.abort();
@@ -71,7 +76,7 @@ function setup(){
     gsap.killTweensOf(displacement);
 
     buttons.forEach(el=>el.style.translate='');
-    images.forEach(el=>{el.style.transform='';el.querySelector('img').style.filter=''});
+    images.forEach(el=>{el.style.transform='';if(el.querySelector('img'))el.querySelector('img').style.filter=''});
   };
 }
 effects=enabled=>{

@@ -1,4 +1,4 @@
-﻿// The existing intro owns playback. Pause the phrase loop while it runs.
+// The existing intro owns playback. Pause the phrase loop while it runs.
 (()=>{
   const hero=document.querySelector('.hero');
   const words=[...hero.querySelectorAll('.statement strong')];
@@ -28,42 +28,27 @@
   document.addEventListener('visibilitychange',syncWords);
   window.addEventListener('motionchange',syncWords);
 
-  // Connect each skill to the central mark, using the actual responsive layout.
-  const orbit=document.querySelector('.orbit');
-  const hub=orbit.querySelector('svg');
-  const lines=document.createElementNS('http://www.w3.org/2000/svg','svg');
-  lines.setAttribute('aria-hidden','true');
-  lines.classList.add('connections');
-  const skills=[...orbit.querySelectorAll('li')];
-  skills.forEach(item=>{
-    const path=document.createElementNS(lines.namespaceURI,'path');
-    lines.append(path);
-    for(const event of ['focus','pointerenter','blur','pointerleave']){
-      item.addEventListener(event,()=>path.classList.toggle('lit',item.matches(':focus,:hover')));
+  const buttons=[...document.querySelectorAll('.skill button')];
+  function expand(button,open){
+    for(const item of buttons){
+      const selected=open&&item===button;
+      item.setAttribute('aria-expanded',selected);
+      document.getElementById(item.getAttribute('aria-controls')).inert=!selected;
     }
+  }
+  for(const button of buttons){
+    let hover;
+    button.onclick=()=>expand(button,button.getAttribute('aria-expanded')!=='true');
+    button.onpointerenter=e=>{
+      if(e.pointerType==='mouse')hover=setTimeout(()=>expand(button,true),350);
+    };
+    button.onpointerleave=button.onpointerdown=()=>clearTimeout(hover);
+  }
+  document.querySelector('.skills').addEventListener('transitionend',e=>{
+    if(e.propertyName==='grid-template-rows')window.ScrollTrigger?.refresh();
   });
-  orbit.append(lines);
-  function connect(){
-    if(!desktop.matches)return;
-    const x=orbit.clientWidth/2,y=orbit.clientHeight/2;
-    skills.forEach((item,i)=>{
-      const endX=item.offsetLeft+item.offsetWidth/2;
-      const endY=item.offsetTop+item.offsetHeight/2;
-      const dx=endX-x,dy=endY-y;
-      const k=Math.min(.72,Math.max(0,1-105/Math.hypot(dx,dy)));
-      lines.children[i].setAttribute('d','M'+x+' '+y+' Q'+(x+dx*.34)+' '+(y+dy*.58)+' '+(x+dx*k)+' '+(y+dy*k));
-    });
-  }
-  new ResizeObserver(connect).observe(orbit);
-  for(const mark of [hub,document.querySelector('.signature'),document.querySelector('.logo')]){
-    mark.addEventListener('pointermove',event=>{
-      if(still)return;
-      const box=mark.getBoundingClientRect();
-      mark.style.setProperty('--yaw',(event.clientX-box.left-box.width/2)/box.width*48+'deg');
-      mark.style.setProperty('--pitch',(event.clientY-box.top-box.height/2)/box.height*-36+'deg');
-    });
-    mark.addEventListener('pointerleave',()=>{mark.style.removeProperty('--yaw');mark.style.removeProperty('--pitch')});
-  }
+  byId('year').textContent=new Date().getFullYear();
+  byId('again').onclick=()=>byId('replay').click();
 })();
 
 // Draw one stable tree into a cached layer. Scrolling reveals the branches

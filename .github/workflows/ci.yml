@@ -27,6 +27,8 @@ jobs:
       - name: Check JavaScript
         run: |
           node --check site.js
+          node --check game.js
+          node --check shoot.js
           node --check motion.js
           node --check journey.js
           node --check sculpture.js

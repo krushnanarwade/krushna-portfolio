@@ -38,7 +38,7 @@ class PortfolioTests(unittest.TestCase):
         page = Page()
         page.feed(Path("dist/index.html").read_text(encoding="utf8"))
         self.assertEqual(len(page.ids), len(set(page.ids)))
-        self.assertEqual(page.links.count("Krushna-Narwade.pdf"), 1)
+        self.assertEqual(page.links.count("Krushna-Narwade.pdf"), 4)
         self.assertNotIn("demo", page.ids)
         for link in page.links:
             if link.startswith("#"):

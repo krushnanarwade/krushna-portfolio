@@ -1,3 +1,16 @@
+// Reserve the image box while loading. Cached images bypass the skeleton.
+for(const image of document.querySelectorAll('#fallback, #about figure img, #work .shot img')){
+  if(image.complete)continue;
+  const settle=()=>{
+    image.classList.remove('skeleton');
+    image.removeEventListener('load',settle);
+    image.removeEventListener('error',settle);
+  };
+  image.classList.add('skeleton');
+  image.addEventListener('load',settle);
+  image.addEventListener('error',settle);
+}
+
 const byId = id => document.getElementById(id);
 const email = byId("contactLink").href;
 function buildBrief() {
@@ -7,7 +20,7 @@ function buildBrief() {
   return ["Hi Krushna,", "", "Project: " + service, task, "Timeline: " + timeline].join("\n");
 }
 function updateEmail() {
-  byId("feedback").textContent = "";
+  byId("briefFeedback").textContent = "";
   byId("contactLink").href = email + "?subject=" + encodeURIComponent(byId("service").value + " enquiry") +
     "&body=" + encodeURIComponent(buildBrief());
 }
@@ -18,9 +31,9 @@ byId("brief").onclick = async () => {
   const draft = buildBrief();
   try {
     await navigator.clipboard.writeText(draft);
-    byId("feedback").textContent = "Project brief copied.";
+    byId("briefFeedback").textContent = "Project brief copied.";
   } catch {
-    byId("feedback").textContent = draft;
+    byId("briefFeedback").textContent = draft;
   }
 };
 const root=document.documentElement;
@@ -175,6 +188,7 @@ sync();
     plate.animate([{opacity:.08},{opacity:1}],{duration:780,delay:340,fill:'backwards'});
     sweep(false,380);
   },{threshold:.24}).observe(mark);
+  mark.addEventListener('basket-sweep',()=>{if(!still)sweep()});
   mark.addEventListener('pointermove',event=>{
     if(still||event.pointerType!=='mouse')return;
     reflection?.cancel();
@@ -196,13 +210,13 @@ sync();
 const observer=new IntersectionObserver(entries=>{
   for(const {target,isIntersecting} of entries){
     if(target===art){target.classList.toggle('paused',!isIntersecting);visible=isIntersecting;sync()}
-    else if(target.matches('.orbit,#contact'))target.classList.toggle('paused',!isIntersecting);
+    else if(target.matches('#contact'))target.classList.toggle('paused',!isIntersecting);
     else if(!desktop.matches){
       target.classList.toggle('enter',isIntersecting&&!still);
     }
   }
 });
-document.querySelectorAll('#art,#contact,.orbit,h2,.shot,.projects article,figure,.orbit li,#services .cards>div,.milestones article,.signature').forEach(el=>observer.observe(el));
+document.querySelectorAll('#art,#contact,.feature,h2,.shot,.projects article,figure,.skill,#services .cards>div,.milestones article,.signature').forEach(el=>observer.observe(el));
 addEventListener('pointermove',e=>{
   if(still||!desktop.matches)return;
   pointer.x=e.clientX/innerWidth-.5;
@@ -218,6 +232,9 @@ function sampleFace(image,count){
   ctx.scale(2,2);
   ctx.clip(new Path2D('M26 374 L56 264 Q58 249 74 245 L146 220 L163 205 L146 166 Q133 164 134 131 Q134 120 145 126 L141 88 Q144 32 206 32 Q239 34 268 55 Q276 65 268 91 L265 123 Q282 115 279 136 Q276 166 264 166 L253 192 L277 217 L371 253 Q381 257 382 278 L401 374 Z'));
   ctx.drawImage(image,0,0,432,374);
+  const original=byId('original');
+  original.width=864;original.height=748;
+  original.getContext('2d').drawImage(surface,0,0);
   const pixels=ctx.getImageData(0,0,864,748).data;
   const data=new Float32Array(count*6);
   // Low-discrepancy sampling keeps coverage even when slower devices
@@ -305,8 +322,9 @@ function pointRenderer(canvas,photo){
     precision mediump float;
     varying vec4 tint;
     void main(){
-      float r=distance(gl_PointCoord,vec2(.5));
-      gl_FragColor=vec4(tint.rgb,tint.a*(1.-smoothstep(.17,.5,r)));
+      vec2 edge=abs(gl_PointCoord-.5);
+      float r=max(edge.x,edge.y);
+      gl_FragColor=vec4(tint.rgb,tint.a*(1.-smoothstep(.20,.49,r)));
     }`);
   gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Portrait shader link failed');
@@ -332,6 +350,11 @@ function pointRenderer(canvas,photo){
     const portraitScale=w<=600 ? .71 : .78;
     const compactLandscape=h<581 && w>h;
     height=Math.min(h*portraitScale*(compactLandscape ? .9 : 1),w*1.24);
+    // Mirror the shader's smoothstep and crop for a registered photo fade.
+    const t=Math.max(0,Math.min(1,(w-500)/450));
+    const center=compactLandscape?h*.38:h*(.39+.05*t*t*(3-2*t))-(w>900?Math.min(20,h*.021):0);
+    Object.assign(byId('original').style,{left:w/2-height*414/748+'px',top:center-height*.348+'px',height:height+'px',width:height*864/748+'px'});
+    Object.assign(byId('reveal').style,{top:center+'px',width:height*.34+'px',height:height*.47+'px'});
     gl.uniform2f(u.size,w,h);gl.uniform1f(u.height,height);
   }
   resize();
@@ -360,6 +383,19 @@ function pointRenderer(canvas,photo){
   const navItems=[...nav.querySelectorAll('.logo,.links a,#commands,#theme,#menu')];
   const details=[...hero.querySelectorAll('.role>div')];
   const phrases=[...hero.querySelectorAll('.statement span')];
+  const reveal=byId('reveal');
+  let hoverTimer;
+  function showPhoto(show){
+    clearTimeout(hoverTimer);
+    reveal.setAttribute('aria-pressed',show);
+  }
+  reveal.onpointerenter=e=>{
+    if(e.pointerType==='mouse')hoverTimer=setTimeout(()=>showPhoto(true),520);
+  };
+  reveal.onpointerleave=e=>{if(e.pointerType==='mouse')showPhoto(false)};
+  reveal.onclick=()=>showPhoto(reveal.getAttribute('aria-pressed')!=='true');
+  reveal.onblur=()=>showPhoto(false);
+  reveal.onkeydown=e=>{if(e.key==='Escape')showPhoto(false)};
   const mouse={x:0,y:0,strength:0,goal:0,speed:0};
   const state={phase:1};
   let renderer,frame,timeline,timeout,inView=true,ready=false,away=0,failed=false;
@@ -382,6 +418,7 @@ function pointRenderer(canvas,photo){
   }
   function refresh(){
     cancelAnimationFrame(frame);
+    if(!inView)showPhoto(false);
     if(!ready||!inView||document.hidden||!art.hidden)return;
     // Build buffers just before the particle reveal, after the opening text.
     if(timeline && timeline.time()<2.6)return;
@@ -390,6 +427,8 @@ function pointRenderer(canvas,photo){
       catch{failed=true}
     }
     photo.hidden=!!renderer;
+    reveal.hidden=byId('original').hidden=!renderer;
+
     if(!renderer)return;
     if(still&&!timeline)renderer.draw(0,1,0,{x:0,y:0,strength:0});
     else tick(performance.now());
@@ -435,6 +474,7 @@ function pointRenderer(canvas,photo){
       .to(dot,{scaleX:1.38,scaleY:.62,duration:.09},.44)
       .to(dot,{scale:1,duration:.23,ease:'back.out(2)'},.53)
       .fromTo(bar,{scaleY:0},{scaleY:1,duration:.31,ease:'back.out(1.7)'},.7)
+      .to(bar,{opacity:.08,duration:.075,repeat:1,yoyo:true},.94)
       .to(bar,{rotation:-63,duration:.32},.99)
       .to(bar,{rotation:91,duration:.6},1.4)
       .to(dot,{scale:.01,opacity:0,duration:.23},1.91)
@@ -495,7 +535,7 @@ function pointRenderer(canvas,photo){
   hero.addEventListener('pointercancel',()=>mouse.goal=0);
   new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;refresh()}).observe(hero);
   canvas.addEventListener('webglcontextlost',e=>{
-    e.preventDefault();cancelAnimationFrame(frame);renderer=null;failed=true;photo.hidden=!art.hidden;
+    e.preventDefault();cancelAnimationFrame(frame);renderer=null;failed=true;reveal.hidden=byId('original').hidden=true;photo.hidden=!art.hidden;
   });
   canvas.addEventListener('webglcontextrestored',()=>{failed=false;refresh()});
   addEventListener('pagehide',()=>{cancelAnimationFrame(frame);renderer?.dispose();renderer=null});

@@ -4,9 +4,9 @@ app = Flask(__name__, static_folder=None)
 
 ASSETS = {
     "analyzer.jpg", "students.jpg", "foodhub.jpg", "share.jpg", "404.html",
-    "gsap.min.js", "ScrollTrigger.min.js", "motion.js", "journey.js", "site.js", "style.css", "sculpture.js", "Krushna-Narwade.pdf",
+    "gsap.min.js", "ScrollTrigger.min.js", "motion.js", "journey.js", "site.js", "game.js", "shoot.js", "shoot.css", "style.css", "sculpture.js", "Krushna-Narwade.pdf",
     "insurereminder.png", "dashboard.webp", "portrait.webp", "chrome.webp",
-    "inter.woff2", "space-grotesk.woff2", "jetbrains-mono.woff2",
+    "tight.woff2", "tight-LICENSE.txt", "instrument.woff2", "instrument-LICENSE.txt", "inter.woff2", "space-grotesk.woff2", "jetbrains-mono.woff2",
     "inter-LICENSE.txt", "space-grotesk-LICENSE.txt", "jetbrains-mono-LICENSE.txt",
 }
 
