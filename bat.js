@@ -25,9 +25,16 @@ export function pose(d,time=d.time){
   const tap=Math.exp(-(((time+.76)/.17)**2));
   const settle=1-ease((time-d.at-.08)/.52);
   const liftReady=prep*settle;
-  const idle=[.153+.014*Math.sin(time*3)+.022*liftReady,
-    1.126+.007*Math.sin(time*3)+.093*liftReady-.305*tap,-1.16-.046*tap];
-  const rest=rotation(-.09-.26*liftReady+.09*tap,-.105,.22+.13*liftReady-.13*tap);
+  // Frame the raised blade within the horizontal field of view. The
+  // grip remains the pivot and the stroke converges on the same contact.
+  const width=Math.min(2,(d.viewWidth??1.8));
+  const idle=mix([width*.18+.008*Math.sin(time*3),
+    1.066+.007*Math.sin(time*3)+.048*liftReady,-.965+.025*liftReady],
+    [.15,.816,-1.16],tap);
+  const narrow=clamp((1.1-width)*1.8);
+  const angle=Math.PI-Math.asin(width*(.31-.035*liftReady-.026*narrow));
+  const ready=rotation(-.265+.05*liftReady-.43*narrow,-.04,angle);
+  const rest=blend(ready,rotation(0,0,.09),tap);
   if(!s||time<s.start)return {pos:idle,q:rest};
   const t=time-s.pass,u=clamp((time-s.start)/(s.pass-s.start));
   // Keep the strike transform and angular velocity exact at t=0. Shape
@@ -62,7 +69,9 @@ export function pose(d,time=d.time){
     circle*(1-orbit)+orbit*.48*Math.sin(circle);
   const pitch=s.pitch+(s.cross?.18:1)*wrist;
   const sweepPitch=pitch+orbit*(1.56-.73*Math.cos(circle)-pitch);
-  const q=blend(rest,rotation(sweepPitch+vibration,s.yaw+turn+.92*orbit*Math.sin(circle),roll),reach);
+  const unwind=ease(u*1.65)*(1-ease((t-duration*.86)/.4));
+  const hinge=blend(rest,rotation(-.35,-.105,.35),unwind);
+  const q=blend(hinge,rotation(sweepPitch+vibration,s.yaw+turn+.92*orbit*Math.sin(circle),roll),reach);
   return {pos,q};
 }
 export const techniques=['Straight drive','Cover drive','Pull','Flick','Cut','Lofted drive','Defence','Helicopter'];

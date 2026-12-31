@@ -80,7 +80,14 @@ export function stadium(canvas,quality="auto",fov=66){
   grass.repeat.set(20,20);grass.anisotropy=4;
   ground(new T.MeshLambertMaterial({map:grass}),0,-10,130,130,0);
   for(let i=-6;i<=6;i++)ground(new T.MeshBasicMaterial({color:0x90c865,opacity:.125,transparent:true}),0,i*10-10,126,5,.002);
-  const dirt=paper('#907b62','#ffd49155',26000,1,3);dirt.repeat.set(1,8);dirt.anisotropy=4;
+  const dirt=paper('#806e58','#efcc9540',26000,1,3);dirt.repeat.set(1,8);dirt.anisotropy=4;
+  const soil=dirt.image.getContext('2d');
+  for(let i=0;i<38;i++){
+    const x=Math.random()*dirt.image.width,y=Math.random()*dirt.image.height;
+    const stain=soil.createRadialGradient(x,y,0,x,y,8+Math.random()*49);
+    stain.addColorStop(0,i%3?'#492e1633':'#edd39930');stain.addColorStop(1,'transparent');
+    soil.fillStyle=stain;soil.fillRect(x-60,y-60,120,120);
+  }
   ground(new T.MeshLambertMaterial({map:dirt}),0,-10.06,3.05,22.6,.009);
   for(const end of [0,-20.12]){
     const dir=end?1:-1;
@@ -186,7 +193,7 @@ export function stadium(canvas,quality="auto",fov=66){
     c.font='bold 23px Arial';c.fillText('ELITE',26,150);
     c.fillStyle='#d4af37';c.beginPath();c.moveTo(0,165);c.lineTo(64,239);c.lineTo(128,165);c.fill();
   });
-  mesh(bat,plane,new T.MeshLambertMaterial({map:sticker}),0,-.407,.031,.099,.21,1);
+  mesh(bat,plane,new T.MeshLambertMaterial({map:sticker}),0,-.407,.031,.099,.21,1).rotation.z=Math.PI;
   const rig=players({scene,bat,mesh,group,sphere,plane,texture,low});
   const kit=0x963036,skin=0xae6846;
   const ball=group(scene,0,0,0);
@@ -201,18 +208,40 @@ export function stadium(canvas,quality="auto",fov=66){
   }
   ball.add(stitches);
   const trail=Array.from({length:low?2:7},(_,i)=>mesh(scene,sphere,unlit(0xdde1e7),0,0,0,.036-i*.004,.036-i*.004,.036-i*.004));
+  // Six fielders share a single draw, with joints expressed in team-local space.
+  const squad=new T.InstancedMesh(new T.SphereGeometry(1,8,6),material(0xffffff),6*16);
+  squad.frustumCulled=false;
+  scene.add(squad);
+  let slot=0;
   const defenders=Array.from({length:6},()=>{
-    const root=group(scene,0,0,0);
-    mesh(root,sphere,skin,0,1.57,0,.12,.15,.12);
-    block(root,kit,0,1.15,0,.39,.57,.22);
-    const limbs=[];
-    for(const side of [-1,1]){
-      const arm=group(root,.22*side,1.37,0),leg=group(root,side*.096,.88,0);
-      block(leg,0x1e232b,0,-.43,0,.155,.86,.155);
-      block(arm,kit,0,-.31,0,.11,.62,.12);
-      limbs.push({side,arm,leg});
+    const root=new T.Group(),parts=[],limbs=[];
+    function part(parent,color,x,y,z,w,h,l){
+      const node=group(parent,x,y,z);
+      node.scale.set(w,h,l);
+      squad.setColorAt(slot++,new T.Color(color));
+      parts.push(node);
     }
-    return {root,limbs,base:shade(0,0,1,.65)};
+    const shirt=group(root,0,.86,0);
+    shirt.rotation.x=.26;
+    part(shirt,kit,0,.29,0,.215,.36,.15);
+    part(shirt,0xf0eeee,0,.48,0,.207,.028,.133);
+    part(shirt,skin,0,.755,.04,.108,.143,.112);
+    part(shirt,kit,0,.835,.075,.124,.069,.165);
+    for(const side of [-1,1]){
+      const arm=group(shirt,.212*side,.515,0),leg=group(root,side*.103,.86,0);
+      leg.rotation.z=side*.17;
+      part(leg,0x1e232b,0,-.218,0,.1,.257,.103);
+      const knee=group(leg,0,-.424,0);
+      part(knee,0x242830,0,-.2,0,.074,.24,.079);
+      part(knee,0xeeeeee,0,-.414,.044,.084,.057,.155);
+      part(arm,kit,0,-.145,0,.079,.2,.083);
+      const elbow=group(arm,0,-.299,0);
+      elbow.rotation.x=-.66;
+      part(elbow,skin,0,-.15,0,.059,.18,.064);
+      part(elbow,skin,0,-.34,0,.057,.08,.044);
+      limbs.push({side,arm,leg,knee});
+    }
+    return {root,parts,limbs,base:shade(0,0,1,.65)};
   });
   const dust=Array.from({length:low?4:10},()=>mesh(scene,sphere,0xbca682,0,0,0,.012,.012,.012));
   const lights=new T.InstancedMesh(box,unlit(0xf5f5f7),low?48:150);
@@ -231,20 +260,28 @@ export function stadium(canvas,quality="auto",fov=66){
     lights.visible=!still&&(flash||Math.sin(3*t)>.8);
     crowdMap.offset.y=still?0:Math.sin(t*(flash?14:3))*(flash?.022:.003);
     banner.map.offset.x=still?0:Math.min(0,t)*.08;
+    let index=0;
     d.fielders.forEach(({x,z,moving},i)=>{
-      const {root,limbs,base}=defenders[i];
+      const {root,limbs,base,parts}=defenders[i];
       root.position.set(x,0,z);base.position.set(x,.02,z);
       root.rotation.y=Math.atan2(d.ball.x-x,d.ball.z-z);
       const reach=Math.hypot(d.ball.x-x,d.ball.z-z)<2;
-      for(const {side,leg,arm} of limbs){
-        leg.rotation.x=moving?side*.59*Math.sin(t*15):0;
-        arm.rotation.x=d.fielder===i?-3*Math.sin(Math.PI*clamp((t-d.end)*2)):reach?-2: -leg.rotation.x+(still?0:.08*Math.sin(t+i));
+      for(const {side,leg,arm,knee} of limbs){
+        const stride=moving?side*.59*Math.sin(t*15):0;
+        leg.rotation.x=stride-.25;
+        knee.rotation.x=.48+Math.max(0,stride);
+        arm.rotation.x=d.fielder===i?-3*Math.sin(Math.PI*clamp((t-d.end)*2)):reach?-2:
+          -.52-stride+(still?0:.08*Math.sin(t+i));
       }
+      root.updateMatrixWorld(true);
+      for(const part of parts)squad.setMatrixAt(index++,part.matrixWorld);
     });
+    squad.count=index;squad.instanceMatrix.needsUpdate=true;
   }
 
   const look=new T.Vector3();
   function draw(d,still,win,intro=3){
+    d.viewWidth=camera.aspect*Math.tan(camera.fov*Math.PI/360)/.6494;
     const t=d.time,b=d.ball,p=pose(d);
     const bowler=rig.bowl(t,ball.position,d.releaseSpeed);
     if(t>=0)ball.position.set(b.x,b.y,b.z);
@@ -272,7 +309,7 @@ export function stadium(canvas,quality="auto",fov=66){
     const tracking=d.impact!=null&&!still&&!win?clamp((elapsed-.28)*1.48)*(1-clamp((t-(d.end??t)-.18)/.72)):0;
     const push=still?0:Math.sin(clamp(win/1.7)*Math.PI/2);
     const impact=still||!d.impact?0:(d.swing.soft?.005:d.swing.special?.046:.031)*d.contact.transfer*Math.sin(clamp(elapsed/.32)*Math.PI);
-    camera.position.set(b.x*.78*tracking,1.65+(still?0:.007*Math.sin(t*3)-.045*Math.exp(-(((t+.76)/.17)**2)))+impact+tracking*(2+b.y*.67)+push*8,
+    camera.position.set(b.x*.78*tracking+(still?0:.009*Math.sin(t*2)*(1-tracking)),1.65+(still?0:.007*Math.sin(t*3)-.045*Math.exp(-(((t+.76)/.17)**2)))+impact+tracking*(2+b.y*.67)+push*8,
       -.195+Math.min(0,b.z+7)*tracking-40*push);
     // Lift the sightline at release, then follow the bounce with a small nod.
     const descent=clamp((t/d.at-.44)/.54);

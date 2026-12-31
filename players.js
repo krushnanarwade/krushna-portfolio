@@ -202,11 +202,12 @@ export function players({scene,bat,mesh,group,sphere,plane,texture,low}){
   function bowl(t,ball,vz){
     const run=clamp((t+1.35)/1.35),stride=1-smooth((t+.39)/.39);
     const follow=smooth(t/.51),back=smooth((t-.55)/1.7);
-    const phase=t*15+1.2,beat=Math.sin(phase)*stride;
+    const returning=Math.sin(Math.PI*back);
+    const phase=t*15+1.2,beat=Math.sin(phase)*(stride+.58*returning);
     const root=bowler.root;
     root.position.set(-.63*(1-run)-.81*follow+.18*back,1.43+.045*Math.abs(beat)-.14*follow*(1-back),-24+5.35*run+1.36*follow-6.71*back);
-    root.rotation.set(.13*stride+.34*follow*(1-back),.24*beat+.45*Math.sin(Math.PI*follow),-.09*beat);
-    legs(bowler,true,phase,Math.max(stride,.76*Math.sin(Math.PI*smooth((t+.26)/.52))),0);
+    root.rotation.set(.13*stride+.34*follow*(1-back),.24*beat+.45*Math.sin(Math.PI*follow)+Math.PI*smooth((t-.5)/.42),-.09*beat);
+    legs(bowler,true,phase,Math.max(stride,.82*returning,.76*Math.sin(Math.PI*smooth((t+.26)/.52))),0);
     const wind=smooth((t+.46)/.46);
     // The hand travels up behind the shoulder and forward over it. Match
     // horizontal release speed to the delivery after subtracting run-up.
@@ -221,6 +222,7 @@ export function players({scene,bat,mesh,group,sphere,plane,texture,low}){
     if(t<=0)release.getWorldPosition(ball);
     return root.position;
   }
+  const inverse=new T.Quaternion();
   const start=new V(),tip=new V(),mean=new V(),aim=new V();
   function stance(d,third,still,eye){
     const t=d.time,s=d.swing,dt=s?t-s.pass:0;
@@ -235,11 +237,16 @@ export function players({scene,bat,mesh,group,sphere,plane,texture,low}){
     const extension=s?.cross?.13:-.25;
     legs(batter,third,0,0,extension*weight);
     bat.updateMatrixWorld(true);
+    inverse.copy(bat.quaternion).invert();
     for(const {side,hand,upper,lower,logo,socket,skinMesh,shoulder,elbow,wrist} of arms){
       upper.visible=lower.visible=logo.visible=bat.visible;
       socket.visible=third&&bat.visible;
       if(!bat.visible){skinMesh(shoulder,elbow,wrist,false);continue}
       localPoint(shoulder,root,side*.187,0,0);
+      // Rotate the cuff around the grip axis toward its own shoulder.
+      aim.copy(shoulder).sub(bat.position).applyQuaternion(inverse);
+      hand.rotation.y=Math.atan2(aim.x,aim.z)-side*.28;
+      hand.updateMatrixWorld(true);
       wrist.set(side*.046,-.014,.081).applyMatrix4(hand.matrixWorld);
       // Slide the shoulder girdle forward into a reach, then solve the elbow.
       aim.subVectors(wrist,shoulder);
@@ -254,10 +261,10 @@ export function players({scene,bat,mesh,group,sphere,plane,texture,low}){
       }else{
         // In the eye view the sleeve must continue behind the near plane.
         // Fit the projected sleeve length while preserving both wrist anchors.
-        shoulder.set(eye.x+side*.24,eye.y-.34,eye.z+.058);
+        shoulder.set(eye.x+side*.215,eye.y-.35,eye.z+.025+side*.085);
         const span=shoulder.distanceTo(wrist);
         const length=Math.max(.36,span*.552);
-        joint(shoulder,wrist,length*(1.07+side*.045),length*(.93-side*.045),side*1.4,-.8-side*.26,.05,elbow);
+        joint(shoulder,wrist,length*(1.07+side*.045),length*(.93-side*.045),side*.95,-1.35-side*.26,.05,elbow);
       }
       skinMesh(shoulder,elbow,wrist,true);
       bone(upper,shoulder,elbow);bone(lower,elbow,wrist);

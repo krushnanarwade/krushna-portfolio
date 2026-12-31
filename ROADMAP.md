@@ -2,13 +2,22 @@
 
 Hosting on Render · GitHub Actions checks main before deployment
 
+## Social preview and KN7 guard · local review
+- [x] Recompose the 1200 × 630 card from the original portrait. Check 1.91, 1.78, 1.55 and square centre crops.
+- [x] Publish versioned JPEG metadata in the initial HTML and include the file in the static build.
+- [x] Raise the blade beside the right shoulder, swivel the gloves around the handle and keep the strike transform shared.
+- [x] Compact the HUD, mute the pitch and batch the six articulated fielders.
+- [x] Validate grip anchors, release, framing, scoring and eight viewport widths locally.
+- [ ] After approved deployment, confirm the JPEG responds with HTTP 200 on the canonical domain and refresh LinkedIn and WhatsApp previews.
+- [ ] Check frame pacing on the target 8 GB laptop and a physical phone.
+
 ## KN7 first-person player
 - [x] Replace floating gloves with paired grip anchors, articulated arms, jersey sleeves, contoured forearms and a jointed bowler.
 - [x] Add adjustable 60°, 66° and 70° vertical fields of view, pitch tap, shot-specific recovery, contact vibration and wood impact audio.
 - [x] Inspect WebGL stance, lifts, release and stroke frames. Check both hands on all eight strokes and release position and speed across 11 deliveries. Run the physics, game, build and portfolio tests.
 - [ ] Verify on physical integrated graphics and touch devices.
 - [x] Approved for deployment through GitHub Actions and Render.
-- [ ] Verify the live player rig and camera settings.
+- [x] Deployed 4ad418c after [CI passed](https://github.com/krushnanarwade/krushna-portfolio/actions/runs/52906733036). All six changed scripts matched on Render and the public domain. Chrome mobile emulation verified the three FOV options and scored two runs at 70° without page errors.
 
 ## KN7 Cricket
 - [x] Review architecture, basketball controls, rendering, timing and baseline performance.

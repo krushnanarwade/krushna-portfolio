@@ -34,6 +34,27 @@ class PortfolioTests(unittest.TestCase):
                     self.assertEqual(response.status_code, 404)
                     self.assertIn(b"Page not found", response.data)
 
+    def test_social_card(self):
+        base = 'https://krushnanarwade.space/'
+        filename = 'krushna-portfolio-og-v2.jpg'
+        with app.test_client() as client:
+            with client.get('/') as response:
+                html = response.get_data(as_text=True).split('</head>')[0]
+            self.assertEqual(html.count('rel="canonical"'), 1)
+            self.assertIn(f'rel="canonical" href="{base}"', html)
+            for field in ('og:url', 'og:type', 'og:image:secure_url', 'og:image:type',
+                          'og:image:width', 'og:image:height', 'twitter:card'):
+                self.assertEqual(html.count(f'"{field}"'), 1)
+            for prefix in ('og', 'twitter'):
+                for field in ('title', 'description', 'image', 'image:alt'):
+                    self.assertEqual(html.count(f'"{prefix}:{field}"'), 1)
+                self.assertIn(f'"{prefix}:image" content="{base}{filename}"', html)
+            self.assertNotIn('onrender.com', html)
+            with client.get('/' + filename, headers={'User-Agent': 'LinkedInBot'}) as response:
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.mimetype, 'image/jpeg')
+                self.assertTrue(response.data.startswith(bytes.fromhex('ffd8ff')))
+
     def test_navigation_and_assets(self):
         page = Page()
         page.feed(Path("dist/index.html").read_text(encoding="utf8"))

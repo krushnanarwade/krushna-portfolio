@@ -1,5 +1,9 @@
 # KN7 Cricket · The Finisher Experience
 
+## First-person guard
+
+The grip is the shared pivot for the gloves, blade and collision sweep. The renderer supplies horizontal framing from the aspect ratio and vertical FOV. Narrow screens tip the blade forward to leave room for the top controls. The guard unwinds before contact so the shot timing and scoring rules stay unchanged. Run `node players.test.mjs` to check release, hand anchors and blade framing.
+
 ## Run locally
 
 Use `python -m pip install -r requirements.txt`, then `python app.py`. Open http://127.0.0.1:8000/#signature. For static hosting run `python build.py` and serve `dist/` over HTTP. The existing Render build and publish settings are unchanged. Three.js r180 ships locally under the MIT license. No new dependency, analytics service or backend was added.

@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import * as T from './three.module.min.js';
 import {players} from './players.js';
 import {newScore,delivery,deliveries,swing,pose} from './innings.js';
@@ -47,3 +47,26 @@ for(const shot of techniques){
   }
 }
 console.log('Bowling position, forward release speed and two-hand grip transforms passed.');
+
+// Check the actual blade corners against the first-person camera frustum.
+for(const aspect of [350/610,.8,1,1.4,1.85,2.1]){
+  for(const fov of [60,66,70]){
+    const camera=new T.PerspectiveCamera(fov,aspect,.01,150);
+    camera.position.copy(eye);
+    camera.lookAt(0,-1.52,-12);
+    camera.updateMatrixWorld();
+    const d=delivery(newScore(),'practice',{type:0});
+    d.viewWidth=aspect*Math.tan(fov*Math.PI/360)/.6494;
+    for(const t of [-1.3,0,.45]){
+      const p=pose(d,t);
+      bat.position.fromArray(p.pos);bat.quaternion.fromArray(p.q);
+      bat.updateMatrixWorld();
+      for(const x of [-.06,.06]){
+        point.set(x,-.8,.03).applyMatrix4(bat.matrixWorld).project(camera);
+        assert(point.x>0&&point.x<1&&Math.abs(point.y)<1,
+          JSON.stringify({aspect,fov,t,x,point}));
+      }
+    }
+  }
+}
+console.log('Ready blade framing passed at six aspect ratios and three FOVs.');

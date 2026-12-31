@@ -151,7 +151,7 @@
  #arena.expanded #wonKN{padding-top:90px}
 }
 
-#arena #deliveryKN{position:absolute;bottom:20px;left:18px;padding:9px 12px;background:#050505bf;border-left:2px solid #b91c1c;border-radius:7px;font-size:11px;pointer-events:none}
+#arena #deliveryKN{position:absolute;bottom:14px;left:236px;padding:9px 12px;background:#050505bf;border-left:2px solid #b91c1c;border-radius:7px;font-size:11px;pointer-events:none}
 @container(max-width:900px){#arena #deliveryKN{display:none}}
 #arena #analysisKN strong,#arena #shareKN strong{letter-spacing:-.03em}
 @container (min-width:501px) and (max-width:780px){
@@ -160,4 +160,14 @@
 }
 @media(max-height:540px) and (max-width:780px){
  #arena.expanded #progressKN{top:58px}
+}
+
+/* Keep the right-hand guard clear while tracking a delivery. */
+#arena.playing #readout{left:12px;bottom:10px;transform:none;min-width:0;width:min(212px,52%);padding:6px;background:#03070ea6;border-radius:10px}
+#arena.playing #progressKN{gap:3px;padding:4px 7px}
+#arena.playing #progressKN b{font-size:clamp(17px,2.2cqw,26px)}
+#arena.playing #specialKN{left:10px;right:auto;bottom:98px}
+@container(min-width:781px){
+ #arena #broadcast{padding:6px 10px;gap:8px}
+ #arena #broadcast strong{font-size:18px}
 }
