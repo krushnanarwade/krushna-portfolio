@@ -53,10 +53,13 @@ for(const aspect of [350/610,.8,1,1.4,1.85,2.1]){
   for(const fov of [60,66,70]){
     const camera=new T.PerspectiveCamera(fov,aspect,.01,150);
     camera.position.copy(eye);
+    camera.position.x=-.026*Math.min(1,aspect*Math.tan(fov*Math.PI/360)/.6494);
     camera.lookAt(0,-1.52,-12);
     camera.updateMatrixWorld();
     const d=delivery(newScore(),'practice',{type:0});
     d.viewWidth=aspect*Math.tan(fov*Math.PI/360)/.6494;
+    const resting=pose(d,-1.3),lifted=pose(d,.45);
+    assert(lifted.pos[1]-resting.pos[1]>.085);
     for(const t of [-1.3,0,.45]){
       const p=pose(d,t);
       bat.position.fromArray(p.pos);bat.quaternion.fromArray(p.q);

@@ -2,13 +2,22 @@
 
 Hosting on Render · GitHub Actions checks main before deployment
 
-## Social preview and KN7 guard · local review
+## KN7 batting stance · automatic release via main
+- [x] Verify WebGL gameplay at eight widths, shot timing, replay and scorecard export.
+- [x] Keep first person as the default and offer Behind batter in Camera settings.
+- [x] Refine the optional behind-batter camera, front-foot placement, heel lift, helmet direction and stance shadow.
+- [x] Lower the resting guard, turn the blade and lift the hands during preparation.
+- [x] Adjust the lead arm, tuck the rear elbow and rotate the shoulders through contact.
+- [x] Adapt the blade angle for phones and check framing at three fields of view.
+
+## Social preview and KN7 guard · deployed ef980a5
 - [x] Recompose the 1200 × 630 card from the original portrait. Check 1.91, 1.78, 1.55 and square centre crops.
 - [x] Publish versioned JPEG metadata in the initial HTML and include the file in the static build.
 - [x] Raise the blade beside the right shoulder, swivel the gloves around the handle and keep the strike transform shared.
 - [x] Compact the HUD, mute the pitch and batch the six articulated fielders.
 - [x] Validate grip anchors, release, framing, scoring and eight viewport widths locally.
-- [ ] After approved deployment, confirm the JPEG responds with HTTP 200 on the canonical domain and refresh LinkedIn and WhatsApp previews.
+- [x] Confirm the JPEG responds with HTTP 200 on the canonical domain.
+- [ ] Refresh LinkedIn and WhatsApp previews.
 - [ ] Check frame pacing on the target 8 GB laptop and a physical phone.
 
 ## KN7 first-person player

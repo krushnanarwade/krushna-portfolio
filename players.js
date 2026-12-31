@@ -147,11 +147,12 @@ export function players({scene,bat,mesh,group,sphere,plane,texture,low}){
     body.position.y=0;
     oval(root,jersey,0,-.495,0,.168,.124,.117);
     oval(root,skin,0,.069,0,.065,.105,.064);
-    oval(root,skin,0,.194,0,.093,.132,.104);
-    oval(root,0x19191b,0,.265,-.018,.099,.081,.109);
+    const head=group(root,0,.069,0);
+    oval(head,skin,0,.125,0,.093,.132,.104);
+    oval(head,0x19191b,0,.196,-.018,.099,.081,.109);
     if(isBatter){
-      oval(root,trim,0,.248,0,.125,.113,.134);
-      oval(root,jersey,0,.209,-.13,.14,.015,.096);
+      oval(head,trim,0,.179,0,.125,.113,.134);
+      oval(head,jersey,0,.14,-.13,.14,.015,.096);
       const shirt=texture(256,256,c=>{
         c.fillStyle='#15171e';c.fillRect(0,0,256,256);
         c.textAlign='center';c.fillStyle='#eceef1';c.font='bold 44px Arial';c.fillText('KRUSHNA',128,59);
@@ -169,10 +170,10 @@ export function players({scene,bat,mesh,group,sphere,plane,texture,low}){
       const guard=isBatter?form(scene,'pad',leather,padShape,.55):null;
       return {thigh,calf,guard,shoe,hip:new V(),knee:new V(),foot:new V(),side};
     });
-    return {root,legs};
+    return {root,legs,head};
   }
   const batter=athlete(true),bowler=athlete(false);
-  function legs(actor,visible,phase,stride,shift){
+  function legs(actor,visible,phase,stride,shift,step=0,lateral=0){
     const batting=actor===batter;
     actor.root.visible=visible;
     for(const {side,thigh,calf,shoe,guard,hip,knee,foot} of actor.legs){
@@ -180,11 +181,17 @@ export function players({scene,bat,mesh,group,sphere,plane,texture,low}){
       if(guard)guard.visible=visible;
       if(!visible)continue;
       localPoint(hip,actor.root,side*.094,-.49,0);
-      if(batting)foot.set(-.075+side*.172,.078,-.59+side*.195+(side<0?shift:0));
+      if(batting){
+        const front=side<0;
+        const lift=front?.072*Math.sin(Math.PI*step):.026*step;
+        foot.set(-.075+side*.185+(front?lateral*step:0),.078+lift,
+          -.59+side*.195+(front?shift*step:0));
+        shoe.rotation.x=front?0:-.21*step;
+      }
       else foot.set(actor.root.position.x+side*.105,.075+stride*.34*Math.max(0,side*Math.cos(phase)),actor.root.position.z+side*stride*.43*Math.sin(phase));
       joint(hip,foot,.45,.453,side*.2,0,batting?-1:1,knee);
       bone(thigh,hip,knee);bone(calf,knee,foot);
-      shoe.position.copy(foot);shoe.position.z+=batting?-.062:.062;shoe.rotation.y=side*.18;
+      shoe.position.copy(foot);shoe.position.z+=batting?-.062:.062;shoe.rotation.y=side*.18+(batting&&side>0?.48*(1-step):0);
       if(guard){bone(guard,knee,foot);guard.position.z-=.061}
     }
   }
@@ -229,13 +236,20 @@ export function players({scene,bat,mesh,group,sphere,plane,texture,low}){
     const weight=s?smooth((t-s.start)/(s.pass-s.start))*(1-smooth((dt-.13)/.48)):0;
     const tap=still?0:Math.exp(-(((t+.76)/.17)**2));
     const breath=still?0:Math.sin(t*3)*.009;
+    // Open the front shoulder into contact and let the torso finish the stroke.
+    const finish=s?smooth((dt+.04)/.24)*(1-smooth((dt-.2)/.5)):0;
+    const turn=.65-.42*weight-(s?.cross?.48:.24)*finish;
     const root=batter.root;
     root.position.set(-.043+breath+.48*weight*bat.position.x,
-      1.395+breath-.104*tap+weight*Math.max(-.26,Math.min(.14,(bat.position.y-1.22)*.51)),
-      -.49-.42*weight);
-    root.rotation.set(-.16-.18*weight,.47+(s?.side||0)*weight*.36,-.045+breath);
-    const extension=s?.cross?.13:-.25;
-    legs(batter,third,0,0,extension*weight);
+      1.355+breath-.091*tap+weight*Math.max(-.26,Math.min(.14,(bat.position.y-1.22)*.51)),
+      -.49-(s?.cross?.16:.35)*weight);
+    root.rotation.set(-.16-.18*weight,-turn,-.045+breath);
+    // Keep the helmet facing the delivery as the torso turns underneath.
+    batter.head.rotation.set(.12+.16*weight,turn-.08*weight,0);
+    const step=s?smooth((t-s.start)/(s.pass-s.start)*1.36)*(1-smooth((dt-.24)/.42)):0;
+    const extension=s?.cross?.11:s?.soft?-.18:-.31;
+    const lateral=s?.shot==='Cover drive'?.17:s?.cross?-.08:.035;
+    legs(batter,third,0,0,extension,step,lateral);
     bat.updateMatrixWorld(true);
     inverse.copy(bat.quaternion).invert();
     for(const {side,hand,upper,lower,logo,socket,skinMesh,shoulder,elbow,wrist} of arms){
@@ -261,10 +275,11 @@ export function players({scene,bat,mesh,group,sphere,plane,texture,low}){
       }else{
         // In the eye view the sleeve must continue behind the near plane.
         // Fit the projected sleeve length while preserving both wrist anchors.
-        shoulder.set(eye.x+side*.215,eye.y-.35,eye.z+.025+side*.085);
+        shoulder.set(eye.x+side*.226*Math.cos(turn)+.045*weight,
+          eye.y-.35-side*.027*(1-weight),eye.z+.226*side*Math.sin(turn)-.115*weight);
         const span=shoulder.distanceTo(wrist);
         const length=Math.max(.36,span*.552);
-        joint(shoulder,wrist,length*(1.07+side*.045),length*(.93-side*.045),side*.95,-1.35-side*.26,.05,elbow);
+        joint(shoulder,wrist,length*(1.07+side*.045),length*(.93-side*.045),side*(side<0?1.25:.57),-1.28-side*.32,.05,elbow);
       }
       skinMesh(shoulder,elbow,wrist,true);
       bone(upper,shoulder,elbow);bone(lower,elbow,wrist);

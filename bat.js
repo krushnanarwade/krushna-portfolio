@@ -28,19 +28,23 @@ export function pose(d,time=d.time){
   // Frame the raised blade within the horizontal field of view. The
   // grip remains the pivot and the stroke converges on the same contact.
   const width=Math.min(2,(d.viewWidth??1.8));
-  const idle=mix([width*.18+.008*Math.sin(time*3),
-    1.066+.007*Math.sin(time*3)+.048*liftReady,-.965+.025*liftReady],
-    [.15,.816,-1.16],tap);
   const narrow=clamp((1.1-width)*1.8);
-  const angle=Math.PI-Math.asin(width*(.31-.035*liftReady-.026*narrow));
-  const ready=rotation(-.265+.05*liftReady-.43*narrow,-.04,angle);
+  const idle=mix([width*(.173-.018*narrow+.009*liftReady)+.005*Math.sin(time*3),
+    1.035+.006*Math.sin(time*3)+.102*liftReady,-.913-.042*liftReady],
+    [.15,.816,-1.16],tap);
+  // Roll the face about the handle without moving the toe off its line.
+  const angle=Math.PI-Math.asin(width*(.346-.066*liftReady+(.038+.064*liftReady)*narrow));
+  const [x,y,z,w]=rotation(-.54+.245*liftReady-.395*narrow,0,angle);
+  const twist=.31-.078*liftReady,c=Math.cos(twist),h=Math.sin(twist);
+  const ready=[x*c-z*h,y*c+w*h,z*c+x*h,w*c-y*h];
   const rest=blend(ready,rotation(0,0,.09),tap);
   if(!s||time<s.start)return {pos:idle,q:rest};
   const t=time-s.pass,u=clamp((time-s.start)/(s.pass-s.start));
   // Keep the strike transform and angular velocity exact at t=0. Shape
   // preparation and recovery outside contact with stroke-specific easing.
   const duration=s.soft?.17:s.special?.43:s.cross?.25:s.shot==='Cover drive'?.235:.31;
-  const reach=ease(u*1.28)*(1-ease((t-duration*.86)/.4));
+  const recovery=1-ease((t-duration*.86)/(s.soft?.4:s.cross?.49:.46));
+  const reach=ease(u*1.28)*recovery;
   // Retain the calibrated stroke through the collision interval. Transition
   // to the longer finish only after the ball has left the face.
   const finish=ease((t-.035)/.14);
@@ -69,7 +73,7 @@ export function pose(d,time=d.time){
     circle*(1-orbit)+orbit*.48*Math.sin(circle);
   const pitch=s.pitch+(s.cross?.18:1)*wrist;
   const sweepPitch=pitch+orbit*(1.56-.73*Math.cos(circle)-pitch);
-  const unwind=ease(u*1.65)*(1-ease((t-duration*.86)/.4));
+  const unwind=ease(u*1.65)*recovery;
   const hinge=blend(rest,rotation(-.35,-.105,.35),unwind);
   const q=blend(hinge,rotation(sweepPitch+vibration,s.yaw+turn+.92*orbit*Math.sin(circle),roll),reach);
   return {pos,q};

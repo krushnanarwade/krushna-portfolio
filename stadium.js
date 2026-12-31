@@ -243,6 +243,7 @@ export function stadium(canvas,quality="auto",fov=66){
     }
     return {root,parts,limbs,base:shade(0,0,1,.65)};
   });
+  const stanceShadow=shade(-.08,-.59,1.24,1.04);
   const dust=Array.from({length:low?4:10},()=>mesh(scene,sphere,0xbca682,0,0,0,.012,.012,.012));
   const lights=new T.InstancedMesh(box,unlit(0xf5f5f7),low?48:150);
   for(let i=0;i<lights.count;i++){
@@ -309,7 +310,8 @@ export function stadium(canvas,quality="auto",fov=66){
     const tracking=d.impact!=null&&!still&&!win?clamp((elapsed-.28)*1.48)*(1-clamp((t-(d.end??t)-.18)/.72)):0;
     const push=still?0:Math.sin(clamp(win/1.7)*Math.PI/2);
     const impact=still||!d.impact?0:(d.swing.soft?.005:d.swing.special?.046:.031)*d.contact.transfer*Math.sin(clamp(elapsed/.32)*Math.PI);
-    camera.position.set(b.x*.78*tracking+(still?0:.009*Math.sin(t*2)*(1-tracking)),1.65+(still?0:.007*Math.sin(t*3)-.045*Math.exp(-(((t+.76)/.17)**2)))+impact+tracking*(2+b.y*.67)+push*8,
+    const lean=-.026*Math.min(1,d.viewWidth)*(1-tracking)*(1-push);
+    camera.position.set(lean+b.x*.78*tracking+(still?0:.009*Math.sin(t*2)*(1-tracking)),1.65+(still?0:.007*Math.sin(t*3)-.045*Math.exp(-(((t+.76)/.17)**2)))+impact+tracking*(2+b.y*.67)+push*8,
       -.195+Math.min(0,b.z+7)*tracking-40*push);
     // Lift the sightline at release, then follow the bounce with a small nod.
     const descent=clamp((t/d.at-.44)/.54);
@@ -317,7 +319,12 @@ export function stadium(canvas,quality="auto",fov=66){
     look.set(b.x*tracking,(sightline+(still?0:Math.sin(t)*.04))*(1-tracking)+b.y*tracking+push*13,
       -12*(1-tracking)+(b.z-1)*tracking-54*push);
     const angle=d.camera||'first';
-    if(angle==='behind'){camera.position.set(1.2,2.1,3.1);look.set(0,1,-7)}
+    if(angle==='behind'){
+      const offset=Math.min(1,camera.aspect);
+      const advance=still?0:clamp((t+.36)/.78);
+      camera.position.set((1.16+.41*clamp(camera.aspect-1))*offset,1.63-.09*advance,2.95-.18*advance);
+      look.set(.08*offset,.34,-6.7);
+    }
     if(angle==='side'){camera.position.set(4,1.1,-1.6);look.set(0,1,-2)}
     if(angle==='follow'){camera.position.set(b.x+2,b.y+1.6,b.z+4);look.copy(ball.position)}
     const opening=clamp((2.5-intro)/.7);
@@ -330,6 +337,7 @@ export function stadium(canvas,quality="auto",fov=66){
     camera.lookAt(look);
     bat.visible=(angle!=='first'||tracking<.55)&&!win;
     const tip=rig.stance(d,angle!=='first'||opening>.4,still,camera.position);
+    stanceShadow.visible=angle!=='first'||opening>.4;
     batShade.visible=bat.visible;
     batShade.position.set(tip.x+.05,.021,tip.z+.045);
     batShade.material.opacity=.72/(1+Math.max(0,tip.y)*5);
