@@ -80,7 +80,7 @@ export function stadium(canvas,quality="auto",fov=66){
   grass.repeat.set(20,20);grass.anisotropy=4;
   ground(new T.MeshLambertMaterial({map:grass}),0,-10,130,130,0);
   for(let i=-6;i<=6;i++)ground(new T.MeshBasicMaterial({color:0x90c865,opacity:.125,transparent:true}),0,i*10-10,126,5,.002);
-  const dirt=paper('#806e58','#efcc9540',26000,1,3);dirt.repeat.set(1,8);dirt.anisotropy=4;
+  const dirt=paper('#a18a6d','#efcc9540',26000,1,3);dirt.repeat.set(1,8);dirt.anisotropy=4;
   const soil=dirt.image.getContext('2d');
   for(let i=0;i<38;i++){
     const x=Math.random()*dirt.image.width,y=Math.random()*dirt.image.height;
@@ -111,7 +111,7 @@ export function stadium(canvas,quality="auto",fov=66){
   }
   const ropeMesh=mesh(scene,new T.TorusGeometry(rope,.092,6,112),0xf5f6d9,0,.09,-10.06,1,1,1);
   ropeMesh.rotation.x=Math.PI/2;
-  const banner=sign('PYTHON   /   FLASK   /   FASTAPI   /   JAVASCRIPT   /   AWS   /   MYSQL   /   GITHUB','#111317','#f4faff',36);
+  const banner=sign('KN7 ARENA   /   PYTHON   /   FLASK   /   FASTAPI   /   JAVASCRIPT   /   AWS   /   MYSQL   /   GITHUB','#111317','#f4faff',36);
   banner.map.repeat.set(-13,1);ring(54,1.5,.8,banner);
   const strip=sign('KRUSHNA NARWADE     ✦     PYTHON FULL STACK DEVELOPER     ✦     KN7    /    BAT MY NAME','#08090b','#dde1e7',36);
   strip.map.repeat.set(-9,1);
@@ -171,7 +171,7 @@ export function stadium(canvas,quality="auto",fov=66){
   let boardText;
   function scoreboard(d,won){
     const text=won&&d.won!==false?'KRUSHNA 07':d.runs>=4?d.feedback:d.score.runs+'   /   '+d.score.wickets;
-    const caption=d.targetText||('KRUSHNA'.slice(0,d.score.letters)+'   •   '+d.score.balls+' BALLS');
+    const caption=d.targetText||('KRUSHNA'.slice(0,d.score.letters)+'   •   '+d.score.balls+(d.score.balls===1?' BALL':' BALLS'));
     if(boardText===text+caption)return;
     boardText=text+caption;const c=board.image.getContext('2d');
     c.fillStyle='#08090a';c.fillRect(0,0,512,180);c.textAlign='center';
@@ -243,6 +243,55 @@ export function stadium(canvas,quality="auto",fov=66){
     }
     return {root,parts,limbs,base:shade(0,0,1,.65)};
   });
+  // Shared low-detail match officials and support players.
+  function support(x,z,role){
+    const root=group(scene,x,0,z),keeper=role==='keeper',ump=role==='umpire';
+    const body=group(root,0,keeper?.57:.9,0),arms=[];
+    const legs=[];
+    const shirt=ump?0x24252a:keeper?kit:0x17191f;
+    mesh(body,sphere,shirt,0,.31,0,.232,.392,.158);
+    mesh(body,sphere,skin,0,.77,0,.108,.14,.117);
+    mesh(body,sphere,jerseyColor,0,.855,0,.124,.085,.137);
+    if(ump)mesh(body,sphere,jerseyColor,0,.818,0,.203,.02,.201);
+    for(const side of [-1,1]){
+      const arm=group(body,.2*side,.52,0);
+      mesh(arm,sphere,shirt,0,-.16,0,.072,.208,.075);
+      mesh(arm,sphere,ump?shirt:skin,0,-.436,.075,.054,.177,.059).rotation.x=-.38;
+      mesh(arm,sphere,ump?skin:0xfafafa,0,-.58,.14,.079,.097,.084);
+      arms.push(arm);
+      const leg=group(body,.1*side,0,0);
+      legs.push(leg);
+      leg.rotation.z=side*(keeper?.68:.09);
+      mesh(leg,sphere,0x18191e,0,-.22,0,.096,.27,.099);
+      mesh(leg,sphere,role==='partner'?0x41434a:0x202128,0,-.61,0,.081,.237,.08);
+      mesh(leg,sphere,0xf6f6f6,0,-.834,.062,.086,.064,.141);
+    }
+    if(role==='partner'){
+      const spare=group(body,.2,-.05,.14);
+      mesh(spare,tube,0x222222,0,-.08,0,.019,.37,.019);
+      block(spare,0xe0bd85,0,-.54,0,.11,.55,.05);
+      root.rotation.y=-.38;
+    }
+    if(keeper)root.rotation.y=Math.PI;
+    return {body,arms,legs,root,shadow:shade(x,z,1,.7)};
+  }
+  const jerseyColor=0x101114;
+  const umpire=support(.65,-21.55,'umpire'),partner=support(-2.72,-18.4,'partner'),keeper=support(0,7,'keeper');
+  function officials(d,t){
+    const signal=d.phase==='result'?clamp((t-d.end)*3):0;
+    const backing=clamp((t+.4)/1.5)*(1-clamp((t-(d.end??t))/.85));
+    partner.root.position.z=-18.4+backing*.92;
+    partner.shadow.position.z=partner.root.position.z;
+    partner.body.rotation.x=.06+.018*Math.sin(t*3)+.06*backing;
+    partner.legs.forEach((leg,i)=>leg.rotation.x=(i?1:-1)*Math.sin(backing*Math.PI*3)*.23);
+    keeper.body.rotation.x=-.33;
+    for(let i=0;i<2;i++){
+      const arm=umpire.arms[i];
+      arm.rotation.z=(i?1:-1)*signal*(d.runs===6?2.94:d.wicket&&i?3.1:d.runs===4&&i?1.56:0);
+      arm.rotation.x=d.runs===4&&i?-signal*Math.sin((t-d.end)*9):0;
+      keeper.arms[i].rotation.x=.66+clamp((d.ball.z+1)*.8)*.72;
+    }
+  }
   const stanceShadow=shade(-.08,-.59,1.24,1.04);
   const dust=Array.from({length:low?4:10},()=>mesh(scene,sphere,0xbca682,0,0,0,.012,.012,.012));
   const lights=new T.InstancedMesh(box,unlit(0xf5f5f7),low?48:150);
@@ -260,12 +309,15 @@ export function stadium(canvas,quality="auto",fov=66){
     });
     lights.visible=!still&&(flash||Math.sin(3*t)>.8);
     crowdMap.offset.y=still?0:Math.sin(t*(flash?14:3))*(flash?.022:.003);
-    banner.map.offset.x=still?0:Math.min(0,t)*.08;
+    banner.map.offset.x=!still&&d.runs>=4?(t-d.end)*.16:0;
     let index=0;
     d.fielders.forEach(({x,z,moving},i)=>{
       const {root,limbs,base,parts}=defenders[i];
       root.position.set(x,0,z);base.position.set(x,.02,z);
       root.rotation.y=Math.atan2(d.ball.x-x,d.ball.z-z);
+      const gathering=clamp(1-Math.hypot(d.ball.x-x,d.ball.z-z)/4);
+      root.rotation.x=.19*gathering;
+      root.position.y=-.07*gathering;
       const reach=Math.hypot(d.ball.x-x,d.ball.z-z)<2;
       for(const {side,leg,arm,knee} of limbs){
         const stride=moving?side*.59*Math.sin(t*15):0;
@@ -280,20 +332,40 @@ export function stadium(canvas,quality="auto",fov=66){
     squad.count=index;squad.instanceMatrix.needsUpdate=true;
   }
 
-  const look=new T.Vector3();
+  let previousAngle='',transition=-1,previousLens=fov;
+  const previousEye=new T.Vector3(),previousLook=new T.Vector3(),lastLook=new T.Vector3();
+  const look=new T.Vector3(),followEye=new T.Vector3(),followTarget=new T.Vector3();
   function draw(d,still,win,intro=3){
-    d.viewWidth=camera.aspect*Math.tan(camera.fov*Math.PI/360)/.6494;
-    const t=d.time,b=d.ball,p=pose(d);
-    const bowler=rig.bowl(t,ball.position,d.releaseSpeed);
+    d.viewWidth=d.camera==="behind"?1.25:camera.aspect*Math.tan(fov*Math.PI/360)/.6494;
+    const t=d.time,b=d.ball;
+    if(previousAngle&&previousAngle!==d.camera&&!still){
+      transition=performance.now();
+      previousEye.copy(camera.position);previousLook.copy(lastLook);previousLens=camera.fov;
+    }
+    previousAngle=d.camera;
+    // Preview the tap while the match clock is stopped for the intro.
+    const p=pose(d,intro<2.5?-1.35+.59*Math.exp(-(((intro-1.94)/.26)**2)):t);
+    if(win&&d.won){
+      p.pos[1]+=clamp(win/.72)*.32;
+    }
+    officials(d,t);
+    const bowler=rig.bowl(t,ball.position,d.releaseSpeed,d.wicket?t-d.end:-1);
     if(t>=0)ball.position.set(b.x,b.y,b.z);
     ball.rotation.set(t*17,t*(5+d.turn*3),1+(d.spin||0)*t*22);
     ball.visible=!win&&(!d.wicket||t-d.end<.2);
-    const size=1+Math.min(3.5,Math.max(0,-b.z-2)*.19);
+    const size=1+Math.min(camera.aspect<1?2.6:1.65,Math.max(0,-b.z-2)*.16)*
+      (d.impact==null?1:1-clamp((t-d.impact)*1.5));
     ball.scale.setScalar(size);
     shadow.position.set(ball.position.x,.02,ball.position.z);shadow.material.opacity=1/(1+.6*b.y);
     foot.position.set(bowler.x,.02,bowler.z);
     bat.position.fromArray(p.pos);
     bat.quaternion.fromArray(p.q);
+    for(let i=0;i<3;i++){
+      const post=wicket.children[i],fall=d.wicket&&!d.caught?clamp((t-d.end)*4):0;
+      post.rotation.x=fall*(i===1?1.1:.24);
+      post.position.y=.356*Math.cos(post.rotation.x);
+      post.position.z=.356*Math.sin(post.rotation.x);
+    }
     if(d.wicket&&!d.caught){
       for(const [i,bail] of wicket.children.slice(3).entries()){
         const jump=clamp((t-d.end)*2.5);
@@ -305,7 +377,7 @@ export function stadium(canvas,quality="auto",fov=66){
       wicket.children[3].position.set(-.048,.726,0);wicket.children[4].position.set(.048,.726,0);
       wicket.children[3].rotation.z=wicket.children[4].rotation.z=0;
     }
-    wicket.rotation.x=d.wicket&&!d.caught?clamp((t-d.end)*5)*1.38:0;
+
     const elapsed=t-(d.impact??t);
     const tracking=d.impact!=null&&!still&&!win?clamp((elapsed-.28)*1.48)*(1-clamp((t-(d.end??t)-.18)/.72)):0;
     const push=still?0:Math.sin(clamp(win/1.7)*Math.PI/2);
@@ -318,25 +390,54 @@ export function stadium(canvas,quality="auto",fov=66){
     const sightline=still?-1.72:-1.52-.86*descent*descent*(3-2*descent);
     look.set(b.x*tracking,(sightline+(still?0:Math.sin(t)*.04))*(1-tracking)+b.y*tracking+push*13,
       -12*(1-tracking)+(b.z-1)*tracking-54*push);
-    const angle=d.camera||'first';
-    if(angle==='behind'){
-      const offset=Math.min(1,camera.aspect);
-      const advance=still?0:clamp((t+.36)/.78);
-      camera.position.set((1.16+.41*clamp(camera.aspect-1))*offset,1.63-.09*advance,2.95-.18*advance);
-      look.set(.08*offset,.34,-6.7);
+    const angle=d.camera||'behind';
+    let lens=fov;
+    const smooth=x=>clamp(x)**2*(3-2*clamp(x));
+    const chase=smooth(tracking);
+    const third=angle==='behind';
+
+    if(third){
+      const phone=1-smooth((camera.aspect-.6)/.65);
+      const lead=still?0:smooth((t+.9)/1.4);
+      lens=29+11*phone+9*chase;
+      camera.position.set(.27,2.67-.09*lead,5.72-.18*lead);
+      look.set(.05,-.86+phone*.26,-10);
+      if(chase){
+        camera.position.lerp(followEye.set(b.x*.79+1.4,3+b.y*.73,b.z+6),chase);
+        look.lerp(followTarget.set(b.x,b.y,b.z),smooth((elapsed-.27)/.34)*
+          (1-smooth((t-(d.end??t)-.53)/.37)));
+      }
+    }
+    if(angle==='broadcast'){
+      lens=38;
+      const pan=smooth((t-(d.impact??t))/.65);
+      camera.position.set(-9+b.x*pan,4.6+b.y*pan,-6+(b.z+1)*pan);
+      look.set(b.x*pan,1+(b.y-1)*pan,-1+(b.z+1)*pan);
     }
     if(angle==='side'){camera.position.set(4,1.1,-1.6);look.set(0,1,-2)}
     if(angle==='follow'){camera.position.set(b.x+2,b.y+1.6,b.z+4);look.copy(ball.position)}
-    const opening=clamp((2.5-intro)/.7);
-    if(opening){
-      const mix=opening*opening*(3-2*opening);
-      camera.position.y+=mix*7;camera.position.z+=mix*10;
-      look.set(0,8*mix,-22);
+    const opening=1-smooth((intro-1.75)/.75);
+    if(opening||win){
+      const wide=1-smooth((intro-.55)/.9);
+      const close=opening||smooth(win/.72);
+      camera.position.lerp(followEye.set(-.84,1.54+wide*8,1.24+wide*10),close);
+      look.lerp(followTarget.set(-.05,1.2+wide*5,-.54-wide*20),close);
+      lens+=(39-lens)*close;
     }
+
+    if(transition>=0){
+      const mix=smooth((performance.now()-transition)/340);
+      camera.position.lerp(previousEye,1-mix);
+      look.lerp(previousLook,1-mix);
+      lens=previousLens+(lens-previousLens)*mix;
+      if(mix>=1)transition=-1;
+    }
+    lastLook.copy(look);
+    if(camera.fov!==lens){camera.fov=lens;camera.updateProjectionMatrix()}
     banks.forEach((tower,i)=>tower.visible=intro>.5+i*.13);
     camera.lookAt(look);
-    bat.visible=(angle!=='first'||tracking<.55)&&!win;
-    const tip=rig.stance(d,angle!=='first'||opening>.4,still,camera.position);
+    bat.visible=angle!=='first'||tracking<.55;
+    const tip=rig.stance(d,angle!=='first'||opening>.4||!!win,still,camera.position);
     stanceShadow.visible=angle!=='first'||opening>.4;
     batShade.visible=bat.visible;
     batShade.position.set(tip.x+.05,.021,tip.z+.045);
@@ -347,7 +448,7 @@ export function stadium(canvas,quality="auto",fov=66){
       if(part.visible)part.position.set(b.x-b.vx*i*.011,b.y-b.vy*i*.011,b.z-b.vz*i*.011);
     });
     const flash=!still&&(win&&d.won!==false||d.runs>=4)?1+.35*Math.sin(10*t):0;
-    banner.color.setScalar(1+flash*3);haze.opacity=.68+flash*.33;light.intensity=2+flash;
+    banner.color.setScalar(1+flash*3);haze.opacity=.68+flash*.33;light.intensity=2+flash+(win&&d.won?1:0);
     animateGround(d,t,still,flash);
     light.intensity*=clamp((intro-.45)/.9);
     scoreboard(d,win);

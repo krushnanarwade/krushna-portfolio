@@ -76,7 +76,7 @@ const frozen=JSON.stringify(fired),replay=replayOf(fired);
 for(let i=0;i<1000&&!replay.play(1/60);i++);
 assert.equal(replay.copy.runs,fired.runs);
 assert.equal(JSON.stringify(fired),frozen);
-console.log('264 shot combinations, power, edges, catch, match outcomes and replay passed');
+console.log(techniques.length*deliveries.length*3,'shot combinations, power, edges, catch, match outcomes and replay passed');
 
 // Identical input time, different bat positions. A timing grade cannot award runs.
 function displaced(offset){

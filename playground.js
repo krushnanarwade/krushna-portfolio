@@ -15,17 +15,18 @@ $('games').innerHTML=`
  <div class="knGrid">
  <label>Difficulty<select id="levelKN"><option value="0">Beginner</option><option value="1">Professional</option><option value="2">Expert</option></select></label>
  <label>Graphics<select id="qualityKN"><option value="auto">Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
- <label>Camera<select id="viewKN"><option value="first">First person</option><option value="behind">Behind batter</option></select></label>
- <label>Vertical FOV<select id="fovKN"><option value="60">60°</option><option value="66" selected>66°</option><option value="70">70°</option></select></label>
- <label>Technique<select id="techKN"><option value="">Automatic</option><option>Straight drive</option><option>Cover drive</option><option>Pull</option><option>Flick</option><option>Cut</option><option>Lofted drive</option><option>Defence</option></select></label>
- <label class="nets">Delivery<select id="typeKN"><option>Mixed</option><option>Straight</option><option>Good length</option><option>Full</option><option>Slower</option><option>In-swing</option><option>Spin</option><option>Short</option><option>Yorker</option><option>Full toss</option><option>Out-swing</option><option>Bouncer</option></select></label>
+ <label>Camera<select id="viewKN"><option value="behind">Third person</option><option value="first">First person</option></select></label>
+ <label>First-person FOV<select id="fovKN"><option value="60">60°</option><option value="66" selected>66°</option><option value="70">70°</option></select></label>
+ <label>Technique<select id="techKN"><option value="">Automatic</option><option>Straight drive</option><option>Cover drive</option><option>Pull</option><option>Hook</option><option>Sweep</option><option>Flick</option><option>Cut</option><option>Lofted drive</option><option>Defence</option></select></label>
+ <label class="nets">Delivery<select id="typeKN"><option>Mixed</option><option>Straight</option><option>Good length</option><option>Full</option><option>Slower</option><option>In-swing</option><option>Off-spin</option><option>Short</option><option>Yorker</option><option>Full toss</option><option>Out-swing</option><option>Bouncer</option><option>Leg-spin</option></select></label>
  <label class="nets">Speed<select id="paceKN"><option value="">Automatic</option><option value="48">48 km/h</option><option value="64">64 km/h</option><option value="80">80 km/h</option><option value="96">96 km/h</option></select></label>
+ <label>Volume<input id="volumeKN" type="range" min="0" max="100" value="70"></label>
  <label><input type="checkbox" id="assistKN" checked> Timing guide</label>
  <label><input type="checkbox" id="vibrateKN"> Haptics</label>
  </div><button id="setKN" class="primary">Done</button></div>
  <div id="knIntro" hidden><small>KN7 CRICKET</small><strong>THE FINISHER EXPERIENCE</strong><button id="skipKN">Skip Intro</button></div>
  <div id="targetKN" hidden></div>
- <div id="cinemaKN" hidden><select id="angleKN" aria-label="Replay camera"><option value="side">Side angle</option><option value="first">First person</option><option value="behind">Behind batter</option><option value="follow">Ball camera</option></select><button id="skipReplay">Skip replay</button><button id="returnKN">Return to game</button></div>
+ <div id="cinemaKN" hidden><select id="angleKN" aria-label="Replay camera"><option value="broadcast">Broadcast</option><option value="side">Side angle</option><option value="first">First person</option><option value="behind">Behind batter</option><option value="follow">Ball camera</option></select><button id="skipReplay">Skip replay</button><button id="returnKN">Return to game</button></div>
  <div id="analysisKN" class="inset" hidden><strong>Shot analysis</strong><canvas id="wheelKN" width="260" height="180"></canvas><p id="shotKN"></p><div class="kn-actions"><button id="replayKN">Replay</button><button id="backKN">Back</button></div></div>
  <div id="shareKN" class="inset" hidden><strong>KN7 scorecard</strong><input id="nicknameKN" maxlength="24" aria-label="Player nickname" placeholder="Nickname (optional)"><p id="shareMessage" role="status"></p>
  <div class="kn-actions"><button id="pngKN">Download PNG</button><button id="nativeKN">Share score</button><button id="waKN">WhatsApp</button><button id="linkKN">Copy challenge link</button><button id="friendKN">Challenge a friend</button><button id="closeShare">Back</button></div></div>
@@ -43,14 +44,16 @@ $('games').innerHTML=`
  </div>
  <div id="rules" class="inset" hidden>
  <strong>How to Play</strong>
- <p>Click, tap or press Space when the marker reaches blue. Aim with A / D or ← / →. Hold and release for power. Up / W lofts, down / S defends. Swipe to aim on touchscreens. H or the gold button swings a charged helicopter. R replays.</p>
+ <p>Click, tap or press Space when the marker reaches blue. Aim with A / D or ← / →. Hold and release for power. W aims straight. S defends. Right click to loft. Drag the joystick to aim. C switches camera. H or the gold button swings a charged helicopter. R replays.</p>
  <p>Each scoring shot fills one letter in Bat My Name. Unlimited balls. Wickets cost no letters. Super Over lasts six balls. Practice is unlimited.</p>
  <p>Up to 21 m earns one run, over 21 earns two, over 37 earns three. Cross the rope on a bounce for four or on the full for six. Escape pauses. M toggles sound.</p>
  <button class="primary" id="understood">Got it</button></div>
  <div id="playHUD" hidden><span id="deliveryKN"></span>
  <div id="readout"><strong id="resultKN" role="status"></strong><div id="gauge"><i></i></div><span id="aimKN"></span></div>
- <button id="specialKN" disabled>Finisher 0%</button><button id="hitKN">HIT</button></div>
- <div id="breakKN" hidden class="inset"><strong>Paused</strong><p id="records"></p><div class="kn-actions"><button id="resumeKN" class="primary">Resume</button><button id="reviewKN">Analysis</button><button id="quitKN">End game</button></div></div>
+ <div id="stickKN" role="group" aria-label="Drag to aim or use arrow keys"><i></i></div>
+ <button id="loftKN">Loft</button><button id="defendKN">Defend</button>
+ <button id="specialKN" disabled>Finisher 0%</button><button id="hitKN">Drive</button></div>
+ <div id="breakKN" hidden class="inset"><strong>Paused</strong><p id="records"></p><div class="kn-actions"><button id="cameraKN">Switch camera</button><button id="resumeKN" class="primary">Resume</button><button id="reviewKN">Analysis</button><button id="quitKN">End game</button></div></div>
  <div id="wonKN" hidden class="inset"><small id="victory"></small><strong class="chrome">KRUSHNA</strong><p>You built my name. Let's build something together.</p><span id="totals"></span><div class="kn-actions"><a class="primary" href="#contact">Contact Me</a><button id="againKN">Play Again</button><button id="finalReview">Analysis</button><button id="cardKN">Share score</button><button id="changeKN">Change game</button><button id="switchKN">Play Basketball</button></div></div>
 </div>`;
 const arena=$('arena'), lobby=$('lobby'),mark=$('wordmark'),made=$('made');
@@ -75,7 +78,11 @@ function letters(n,animate=false){
   mark.dispatchEvent(new CustomEvent('basket-sweep'));
 }
 let session,active='batting',version=0,hoopScore,match,muted=true;
-try{muted=localStorage.knCricketSound!=='on'}catch{}
+try{
+  muted=localStorage.knCricketSound!=='on';
+  $('volumeKN').value=localStorage.knCricketVolume??70;
+}catch{}
+$('volumeKN').oninput=()=>{try{localStorage.knCricketVolume=$('volumeKN').value}catch{}};
 function sound(){
   $('sound').textContent=muted?'Sound off':'Sound on';
   $('sound').setAttribute('aria-pressed',!muted);
@@ -151,7 +158,7 @@ async function start(demo){
     if(demo&&!match){$('format').value='name';describe()}
     lobby.hidden=$('rules').hidden=true;arena.classList.add('playing');
     if(!arena.classList.contains('expanded'))arena.scrollIntoView({block:'center',behavior:'instant'});
-    session=play({canvas,stadium:render?.stadium,arena,mode,demo,config:demo?{level:0,assist:true,quality:settings(mode).quality,fov:settings(mode).fov}:settings(mode),letters,saved:demo?null:match,quit:()=>{if(!demo)match=null;reset();$('startKN').focus()}});
+    session=play({canvas,stadium:render?.stadium,arena,mode,demo,config:demo?{camera:"behind",level:0,assist:true,quality:settings(mode).quality,fov:settings(mode).fov}:settings(mode),letters,saved:demo?null:match,quit:()=>{if(!demo)match=null;reset();$('startKN').focus()}});
     sound();
     if(!demo)match=null;
   }catch(err){

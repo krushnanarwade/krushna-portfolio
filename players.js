@@ -151,14 +151,22 @@ export function players({scene,bat,mesh,group,sphere,plane,texture,low}){
     oval(head,skin,0,.125,0,.093,.132,.104);
     oval(head,0x19191b,0,.196,-.018,.099,.081,.109);
     if(isBatter){
-      oval(head,trim,0,.179,0,.125,.113,.134);
+      oval(head,jersey,0,.179,0,.126,.119,.138);
+      for(const side of [-1,1]){
+        oval(head,trim,side*.103,.115,0,.033,.067,.053);
+        oval(root,0xc1c6cf,side*.154,-.026,0,.069,.016,.096);
+      }
+      const grille=new T.TorusGeometry(.124,.004,5,16,Math.PI);
+      for(const h of [.054,.088,.119]){
+        mesh(head,grille,0x969ca5,0,h,0,1,1.22,1).rotation.x=-Math.PI/2;
+      }
       oval(head,jersey,0,.14,-.13,.14,.015,.096);
       const shirt=texture(256,256,c=>{
-        c.fillStyle='#15171e';c.fillRect(0,0,256,256);
+        c.clearRect(0,0,256,256);
         c.textAlign='center';c.fillStyle='#eceef1';c.font='bold 44px Arial';c.fillText('KRUSHNA',128,59);
         c.font='bold 160px Arial';c.fillText('07',128,213);
       });
-      mesh(root,plane,new T.MeshLambertMaterial({map:shirt}),0,-.196,.125,.29,.296,1);
+      mesh(root,plane,new T.MeshLambertMaterial({map:shirt,transparent:true,depthWrite:false}),0,-.189,.128,.31,.32,1);
     }else{
       oval(root,0x38241f,0,.13,.053,.076,.055,.053);
       mesh(root,plane,badgeMat,0,-.145,.124,.18,.068,1);
@@ -167,7 +175,13 @@ export function players({scene,bat,mesh,group,sphere,plane,texture,low}){
       const thigh=form(scene,'thigh',jersey,[[-.1,0],[-.03,.073],[.13,.09],[.7,.074],[1,.057],[1.12,0]]);
       const calf=form(scene,'calf',trim,[[-.09,0],[.03,.061],[.31,.069],[.7,.044],[1,.039],[1.08,0]]);
       const shoe=oval(scene,leather,0,0,0,.063,.067,.142);
-      const guard=isBatter?form(scene,'pad',leather,padShape,.55):null;
+      const guard=isBatter?form(scene,'pad',jersey,padShape,.65):null;
+      if(guard){
+        for(const y of [.28,.76])oval(guard,0xccced4,0,y,.082,.086,.043,.142);
+        for(const x of [-.045,0,.045])oval(guard,trim,x,.48,-.055,.023,.43,.052);
+        oval(shoe,trim,0,-.034,0,.064,.025,.143);
+        oval(thigh,0x999ea8,side*.071,.4,0,.007,.41,.012);
+      }
       return {thigh,calf,guard,shoe,hip:new V(),knee:new V(),foot:new V(),side};
     });
     return {root,legs,head};
@@ -206,13 +220,14 @@ export function players({scene,bat,mesh,group,sphere,plane,texture,low}){
   });
   // Local hand offset is exactly the simulation's release point at time zero.
   const release=group(throwing[0].elbow,0,-.44,0);
-  function bowl(t,ball,vz){
+  function bowl(t,ball,vz,wicketTime=-1){
     const run=clamp((t+1.35)/1.35),stride=1-smooth((t+.39)/.39);
     const follow=smooth(t/.51),back=smooth((t-.55)/1.7);
     const returning=Math.sin(Math.PI*back);
     const phase=t*15+1.2,beat=Math.sin(phase)*(stride+.58*returning);
     const root=bowler.root;
     root.position.set(-.63*(1-run)-.81*follow+.18*back,1.43+.045*Math.abs(beat)-.14*follow*(1-back),-24+5.35*run+1.36*follow-6.71*back);
+    root.position.y+=.12*Math.sin(Math.PI*smooth((t+.38)/.31));
     root.rotation.set(.13*stride+.34*follow*(1-back),.24*beat+.45*Math.sin(Math.PI*follow)+Math.PI*smooth((t-.5)/.42),-.09*beat);
     legs(bowler,true,phase,Math.max(stride,.82*returning,.76*Math.sin(Math.PI*smooth((t+.26)/.52))),0);
     const wind=smooth((t+.46)/.46);
@@ -226,6 +241,11 @@ export function players({scene,bat,mesh,group,sphere,plane,texture,low}){
     throwing[0].elbow.rotation.x=-1.19*stride-.46*follow;
     throwing[1].pivot.rotation.x=.86*beat-2.68*smooth((t+.47)/.23)*(1-smooth((t+.24)/.37));
     throwing[1].elbow.rotation.x=-.91+.64*wind;
+    if(wicketTime>=0){
+      const salute=smooth(wicketTime/.35);
+      throwing[1].pivot.rotation.x-=salute*2.6;
+      root.rotation.y*=1-salute;
+    }
     if(t<=0)release.getWorldPosition(ball);
     return root.position;
   }
@@ -238,16 +258,17 @@ export function players({scene,bat,mesh,group,sphere,plane,texture,low}){
     const breath=still?0:Math.sin(t*3)*.009;
     // Open the front shoulder into contact and let the torso finish the stroke.
     const finish=s?smooth((dt+.04)/.24)*(1-smooth((dt-.2)/.5)):0;
-    const turn=.65-.42*weight-(s?.cross?.48:.24)*finish;
+    const turn=.49-.42*weight-(s?.cross?.48:.24)*finish;
     const root=batter.root;
-    root.position.set(-.043+breath+.48*weight*bat.position.x,
-      1.355+breath-.091*tap+weight*Math.max(-.26,Math.min(.14,(bat.position.y-1.22)*.51)),
+    root.position.set(-.147+breath+.48*weight*bat.position.x,
+      1.31+breath-.07*tap-(s?.shot==="Sweep"?.29:0)*weight+weight*Math.max(-.26,Math.min(.14,(bat.position.y-1.22)*.51)),
       -.49-(s?.cross?.16:.35)*weight);
-    root.rotation.set(-.16-.18*weight,-turn,-.045+breath);
+    root.rotation.set(-.39-.08*weight,-turn,-.045+breath);
     // Keep the helmet facing the delivery as the torso turns underneath.
-    batter.head.rotation.set(.12+.16*weight,turn-.08*weight,0);
+    const watch=still?0:smooth(t/d.at)*(1-smooth((t-d.at)/.42));
+    batter.head.rotation.set(.12+.16*weight+.23*watch+(d.wicket?.38*smooth((t-d.end)/.5):0),turn-.08*weight-.12*watch*Math.sign(d.target),0);
     const step=s?smooth((t-s.start)/(s.pass-s.start)*1.36)*(1-smooth((dt-.24)/.42)):0;
-    const extension=s?.cross?.11:s?.soft?-.18:-.31;
+    const extension=({'Hook':.17,'Pull':.12,'Cut':.07,'Sweep':-.35,'Cover drive':-.38,'Flick':-.24,'Defence':-.18,'Lofted drive':-.34,'Helicopter':-.2})[s?.shot]??-.31;
     const lateral=s?.shot==='Cover drive'?.17:s?.cross?-.08:.035;
     legs(batter,third,0,0,extension,step,lateral);
     bat.updateMatrixWorld(true);
@@ -259,7 +280,7 @@ export function players({scene,bat,mesh,group,sphere,plane,texture,low}){
       localPoint(shoulder,root,side*.187,0,0);
       // Rotate the cuff around the grip axis toward its own shoulder.
       aim.copy(shoulder).sub(bat.position).applyQuaternion(inverse);
-      hand.rotation.y=Math.atan2(aim.x,aim.z)-side*.28;
+      hand.rotation.y=Math.atan2(aim.x,aim.z)-side*(.28+.07*tap);
       hand.updateMatrixWorld(true);
       wrist.set(side*.046,-.014,.081).applyMatrix4(hand.matrixWorld);
       // Slide the shoulder girdle forward into a reach, then solve the elbow.

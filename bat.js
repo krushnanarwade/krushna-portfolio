@@ -27,7 +27,7 @@ export function pose(d,time=d.time){
   const liftReady=prep*settle;
   // Frame the raised blade within the horizontal field of view. The
   // grip remains the pivot and the stroke converges on the same contact.
-  const width=Math.min(2,(d.viewWidth??1.8));
+  const width=Math.min(2,s?.framing??d.viewWidth??1.8);
   const narrow=clamp((1.1-width)*1.8);
   const idle=mix([width*(.173-.018*narrow+.009*liftReady)+.005*Math.sin(time*3),
     1.035+.006*Math.sin(time*3)+.102*liftReady,-.913-.042*liftReady],
@@ -38,6 +38,14 @@ export function pose(d,time=d.time){
   const twist=.31-.078*liftReady,c=Math.cos(twist),h=Math.sin(twist);
   const ready=[x*c-z*h,y*c+w*h,z*c+x*h,w*c-y*h];
   const rest=blend(ready,rotation(0,0,.09),tap);
+  if(s?s.third:d.camera==='behind'){
+    idle[2]+=.29*(1-tap);
+    idle[1]-=.096*(1-tap);
+  }
+  if(d.phase==='result'&&d.end!=null){
+    const emotion=ease((time-d.end)/.8);
+    idle[1]+=(d.wicket?-.23:d.runs>=4?.51:0)*emotion;
+  }
   if(!s||time<s.start)return {pos:idle,q:rest};
   const t=time-s.pass,u=clamp((time-s.start)/(s.pass-s.start));
   // Keep the strike transform and angular velocity exact at t=0. Shape
@@ -54,7 +62,7 @@ export function pose(d,time=d.time){
   const wrist=Math.atan(t*s.rate);
   const follow=oldFollow+(ease(t/duration)-oldFollow)*finish,circle=s.special?follow*Math.PI*2:0;
   const cover=s.shot==='Cover drive',flick=s.shot==='Flick';
-  const arc=s.soft?.035:s.cross?.09:s.loft?.29:cover?.21:.17;
+  const arc=s.shot==='Hook'?.24:s.shot==='Sweep'?-.07:s.soft?.035:s.cross?.09:s.loft?.29:cover?.21:.17;
   const sweep=s.soft?0:s.cross?.54:flick?.29:cover?.32:.15;
   const extended=mix(idle,[
     s.grip[0]+s.side*sweep*follow+.118*Math.sin(circle)+.078*lift,
@@ -78,12 +86,14 @@ export function pose(d,time=d.time){
   const q=blend(hinge,rotation(sweepPitch+vibration,s.yaw+turn+.92*orbit*Math.sin(circle),roll),reach);
   return {pos,q};
 }
-export const techniques=['Straight drive','Cover drive','Pull','Flick','Cut','Lofted drive','Defence','Helicopter'];
+export const techniques=['Straight drive','Cover drive','Pull','Flick','Cut','Lofted drive','Defence','Hook','Sweep','Helicopter'];
 export function suggest(d){
   if(d.manual)return d.manual;
   if(d.defend)return 'Defence';
   if(d.loft)return 'Lofted drive';
   const side=d.side||Math.sign(d.target);
+  if(d.type==='Bouncer'&&side<0)return 'Hook';
+  if(d.type.endsWith('spin')&&d.side<0)return 'Sweep';
   if(d.height>.93||['Short','Bouncer'].includes(d.type))return side>0?'Cut':'Pull';
   if(d.time>d.at-.16&&d.speed>55)return 'Defence';
   if(d.side||Math.abs(d.target)>.15)return side>0?'Cover drive':'Flick';
@@ -96,19 +106,19 @@ export function swing(d,charge=0,special=false){
   if(special)d.score.meter=0;
   const delta=d.time+.27-d.at,error=Math.abs(delta),sign=Math.sign(delta);
   const slip=sign*(error*(.036+.055*d.level)+Math.min(.08,Math.max(0,error-d.window))*2.5);
-  const cross=shot==='Cut'||shot==='Pull';
+  const hook=shot==='Hook',sweep=shot==='Sweep',cross=shot==='Cut'||shot==='Pull'||hook||sweep;
   const soft=shot==='Defence',loft=shot==='Lofted drive'||special;
-  const side=shot==='Cover drive'||shot==='Cut'?1:shot==='Flick'||shot==='Pull'?-1:d.side;
-  const pitch=special?.4:loft?.34:soft?.045:cross?.17:.113;
-  const yaw=-side*(cross?.55:shot==='Flick'?.46:.39)-(d.aim||0);
-  const roll=cross?side*1.34:shot==='Cover drive'?.28:shot==='Flick'?-.35:0;
+  const side=shot==='Cover drive'||shot==='Cut'?1:shot==='Flick'||shot==='Pull'||hook||sweep?-1:d.side;
+  const pitch=special?.4:loft?.34:hook?.31:sweep?.075:soft?.045:cross?.17:.113;
+  const yaw=d.bearing!=null?-d.bearing*.56:-side*(cross?.55:shot==='Flick'?.46:.39)-(d.aim||0);
+  const roll=cross?side*(hook?1.58:sweep?1.12:1.34):shot==='Cover drive'?.28:shot==='Flick'?-.35:0;
   const offset=rotate(rotation(pitch,yaw,roll),[0,-.58,-.067]);
   const quality=clamp(1-error/(d.window*1.14));
   const miss=Math.min(.064,Math.max(0,error-d.window));
   const grip=sub([d.target+delta*(.23+.23*d.level)+sign*miss*4.8,d.height+Math.max(-.16,delta*.7)+miss*4,-1.65],offset);
   const power=special?(['Full','Yorker'].includes(d.type)?1.45:1.16):soft?.2:cross?1.21:shot==='Flick'?1.09:1;
   const rate=(7+17*quality)*(1+clamp(charge)*.31)*power;
-  d.swing={start:d.time,pass:Math.max(d.time+.048,d.at+slip),side,delta,quality,pitch,yaw,roll,rate,grip,charge,shot,cross,soft,special,loft};
+  d.swing={third:d.camera==="behind",framing:d.viewWidth??1.8,start:d.time,pass:Math.max(d.time+.048,d.at+slip),side,delta,quality,pitch,yaw,roll,rate,grip,charge,shot,cross,soft,special,loft};
   d.feedback=error>d.window?(delta<0?'Too early':'Too late'):error>.12?(delta<0?'Early':'Late'):error>.06?'Good':'Perfect';
   d.swing.timing=d.feedback;
   return true;

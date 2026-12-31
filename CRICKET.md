@@ -1,5 +1,13 @@
 # KN7 Cricket · The Finisher Experience
 
+## Third-person batting
+
+The default WebGL camera frames the striker from behind the wicket. The vertical field of view varies from 29 degrees on desktop to 40 degrees in portrait. Press C during play or switch views from Pause. Replay adds broadcast, side and ball-follow views. The 2D fallback has a fixed view.
+
+The players, equipment, surface textures and audio are generated in the project. Articulated joint transforms, inverse kinematics and pose interpolation drive the characters. No external models, commercial game assets or recording of play are used. The generated reference was used for composition only.
+
+The match uses distance-based runs. The partner backs up, with no simulated running between wickets or run-outs. Distant support players and the crowd have simplified geometry. Gloves stay anchored to the handle. The solver allows shoulder extension for assisted shots, so extreme poses can stretch.
+
 ## First-person guard
 
 The grip is the shared pivot for the gloves, blade and collision sweep. The renderer supplies horizontal framing from the aspect ratio and vertical FOV. Narrow screens tip the blade forward to leave room for the top controls. The guard unwinds before contact so the shot timing and scoring rules stay unchanged. Run `node players.test.mjs` to check release, hand anchors and blade framing.
@@ -10,13 +18,13 @@ Use `python -m pip install -r requirements.txt`, then `python app.py`. Open http
 
 ## First-person player update
 
-The WebGL view starts at a 1.65 m eye height with a 66° vertical field of view. Choose 60°, 66° or 70° in Settings. The procedural player module loads with the stadium. Both padded hands use bat-local anchors. The top glove sits 52 mm above the grip origin and the bottom glove 53 mm below. The first-person shoulder position is camera-relative to keep sleeves continuous at the edge of the frame. External views use torso-relative shoulders. The pose solver changes the preparation and follow-through while preserving the calibrated strike. The lightweight Canvas fallback remains a simplified view.
+The optional first-person view starts at a 1.65 m eye height with a 66° vertical field of view. Choose 60°, 66° or 70° in Settings. The procedural player module loads with the stadium. Both padded hands use bat-local anchors. The top glove sits 52 mm above the grip origin and the bottom glove 53 mm below. The first-person shoulder position is camera-relative to keep sleeves continuous at the edge of the frame. External views use torso-relative shoulders. The pose solver changes the preparation and follow-through while preserving the calibrated strike. The lightweight Canvas fallback remains a simplified view.
 
-Run `node players.test.mjs` for two-handed grip and release tests. A local Chrome mobile emulation run on Low recorded 1.80 s to play, three input-to-feedback DOM samples of 8.2, 4.9 and 8.6 ms and 117.6 animation callbacks per second. These figures do not establish display frame rate or performance on an 8 GB laptop. The Finisher ended at 18 runs from three balls. Helicopter activation and forced context-loss recovery passed.
+Run `node players.test.mjs` for two-handed grip and release tests. An earlier first-person Chrome mobile emulation run on Low recorded 1.80 s to play, three input-to-feedback DOM samples of 8.2, 4.9 and 8.6 ms and 117.6 animation callbacks per second. These figures do not establish display frame rate or performance on an 8 GB laptop. The Finisher ended at 18 runs from three balls. Helicopter activation and forced context-loss recovery passed.
 
 ## Play
 
-- Click, tap, press Space or use HIT. Release near the middle of the timing band. Holding builds power over about 0.7 seconds. A/D or left/right selects a side. Repeat the same side to straighten. Mouse movement adjusts direction. W/up lofts, S/down defends. Swipe on the pitch to choose a shot.
+- Click, tap, press Space or use Drive. Release near the middle of the timing band. Holding builds power over about 0.7 seconds. A/D or left/right selects a side. Repeat the same side to straighten. Mouse movement adjusts direction. W/up resets aim to straight. S/down selects defence. Right-click to loft. On touch, drag the stick to set direction, then use Drive, Loft or Defend. A second finger can strike while aiming.
 - Automatic selection considers line, length, height, speed and timing. Choose a fixed technique in Settings. Good contact adds 20%, perfect adds 35%, and hitting the sweet spot adds 10%. Press H or the gold button during a delivery to spend a full meter on the helicopter shot. A miss still costs the charge.
 - Escape pauses or leaves fullscreen. M toggles audio. Use R to watch the last resolved shot. Analysis is available through Pause or the results screen. Native sharing, WhatsApp, copying a challenge URL and PNG downloads always require a user action. Nicknames are optional. Links use www.krushnanarwade.space with the selected mode.
 - Bat My Name requires seven scoring shots. Wickets preserve letters. The Finisher needs 16 off six with one wicket. Ending on 15 is a tie. Last Ball Hero requires a six. Super Over lasts six balls. Practice Nets supports a fixed delivery and pace. The demo never writes records.
@@ -30,11 +38,20 @@ Run `node players.test.mjs` for two-handed grip and release tests. A local Chrom
 - `cricket.js` handles controls, audio, timing, pause, render scheduling, settings and match progression. `scorecard.js` generates the PNG locally.
 - `stadium.js` creates the procedural WebGL scene. `flat.js` is a simplified single-camera Canvas renderer. Devices without WebGL2 skip the Three.js import. After context loss the match continues in Canvas. Distant balls are enlarged for readability. Auto quality adapts resolution to frame time.
 
+## Third-person local render sample
+
+Chrome WebGL2, medium quality. The test advances one physics step, renders, then synchronises with a single-pixel readback per sample for 24 samples after an initial draw. Results below are medians from one run per view. They measure this short rendering workload only. Browser scheduling, sustained FPS and performance on the intended laptop require separate measurements.
+
+| Render size | Previous first person | New third person |
+|---|---:|---:|
+| 960 × 520 | 9.4 ms | 7.8 ms |
+| 350 × 610 | 8.0 ms | 7.9 ms |
+
 ## Verification
 
 After building, run `python -m unittest -v`, `node innings.test.mjs`, `node browser-check.cjs` and `node kn7-check.cjs`. Browser checks require Chrome and the existing Playwright Core setup from CI. Use `QA_CAPTURE=1` to retain game screenshots in .qa.
 
-The physics suite exercises 264 combinations of 11 deliveries, eight strokes and three difficulty settings. Identical timing with the blade shifted sideways produced a sweet spot, two edges or a complete miss. Additional checks cover wickets, catches, boundaries, duplicate scoring, seven letters, power, target outcomes and immutable replay.
+The physics suite exercises 360 combinations of 12 deliveries, ten strokes and three difficulty settings. Identical timing with the blade shifted sideways produced a sweet spot, two edges or a complete miss. Additional checks cover wickets, catches, boundaries, duplicate scoring, seven letters, power, target outcomes and immutable replay.
 
 ### Current local measurements
 

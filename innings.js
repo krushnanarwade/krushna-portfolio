@@ -4,10 +4,10 @@ const gravity=9.81, lead=.27;
 export const deliveries=[
   ['Straight',13,2.4,0,0,.44,0],['Good length',14,3.7,0,0,.60,.11],
   ['Full',14,1.6,0,0,.49,-.09],['Slower',12,3,0,0,.56,.06],
-  ['In-swing',15,3.4,-.54,0,.61,-.16],['Spin',13,3,-.2,.84,.56,.17],
+  ['In-swing',15,3.4,-.54,0,.61,-.16],['Off-spin',13,3,-.2,.84,.56,.17],
   ['Short',16,5.1,0,0,.74,-.12],['Yorker',16,.43,0,.1,.51,.04],
   ['Full toss',14,0,.16,0,0,.08],['Out-swing',15,3.4,.63,0,.62,.21],
-  ['Bouncer',17,6.2,0,.12,.87,.24]
+  ['Bouncer',17,6.2,0,.12,.87,.24],['Leg-spin',12,3.3,.22,-.82,.55,-.12]
 ];
 export const clamp=x=>Math.max(0,Math.min(1,x));
 export function newScore(){

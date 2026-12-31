@@ -2,6 +2,16 @@
 
 Hosting on Render · GitHub Actions checks main before deployment
 
+## KN7 third-person release · local development
+- [x] Capture baseline render timings and review the existing solver, match modes and HUD.
+- [x] Frame the wicket, full batter and field.
+- [x] Verify controls, contact, ten techniques and replay.
+- [x] Inspect desktop and phone captures and compare performance.
+- [x] Check touch aiming with a second finger, camera switching, scoring and eight responsive widths.
+- [ ] Validate sustained frame pacing and input latency on physical phones and an 8 GB laptop.
+- [ ] Extend the distance-based scoring model to support full running between wickets and run-outs.
+- [ ] Refine joint limits on extreme reaches and the distant character rigs.
+
 ## Portfolio visual refinement
 - [x] Establish a shared type scale and spacing based on 8 px for section and card layouts.
 - [x] Add subtle silver surfaces and ambient light to navigation, projects, services and contact.
@@ -9,7 +19,7 @@ Hosting on Render · GitHub Actions checks main before deployment
 
 ## KN7 batting stance · automatic release via main
 - [x] Verify WebGL gameplay at eight widths, shot timing, replay and scorecard export.
-- [x] Keep first person as the default and offer Behind batter in Camera settings.
+- [x] Offer first person and behind-batter options. The third-person release changes the default.
 - [x] Refine the optional behind-batter camera, front-foot placement, heel lift, helmet direction and stance shadow.
 - [x] Lower the resting guard, turn the blade and lift the hands during preparation.
 - [x] Adjust the lead arm, tuck the rear elbow and rotate the shoulders through contact.
