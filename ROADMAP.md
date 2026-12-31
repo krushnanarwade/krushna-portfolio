@@ -2,6 +2,13 @@
 
 Hosting on Render · GitHub Actions checks main before deployment
 
+## Google Analytics · 31 December 2026
+
+- [x] Load GTM-MFL9WB98 from the shared head script on the home and 404 pages after opt-in. Keep advertising consent denied and honor Global Privacy Control.
+- [x] Add Menu → Analytics settings for withdrawal. Remove GA cookies and reload on withdrawal.
+- [x] Verify the published container with collection intercepted locally. GA4 G-33GJM90VNM generated one page view per load and scroll events. Test campaign parameters remained intact. Static export, Python tests and Chrome checks at seven widths passed.
+- [ ] Publish to Render when approved and confirm a consenting visit in GA4 Realtime.
+
 ## Bat My Name
 
 - [x] Approved feature scope on 30 December 2026. Cricket opens by default. Preserve Shoot My Name, the shared metallic wordmark and the existing portfolio.
@@ -10,7 +17,7 @@ Hosting on Render · GitHub Actions checks main before deployment
 - [x] Standalone Chrome regression suite passed at 360, 390, 768, 1024, 1366, 1440 and 1920px. Verified touch, mouse, Space and offscreen pause separately in the throttled fallback.
 - [ ] Test on physical Android, iOS and integrated graphics hardware. Profile startup, frame pacing and long sessions. Recheck initial page timing on a quiet machine.
 - [x] Approved for push to main and automatic deployment after CI passes.
-- [ ] Verify the live cricket release on Render.
+- [x] Verified 395875f on Render after [CI passed](https://github.com/krushnanarwade/krushna-portfolio/actions/runs/52793916076). All 11 checked live files matched the release.
 
 ## Change 5 - Square pixel portrait
 

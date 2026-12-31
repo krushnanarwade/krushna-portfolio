@@ -21,6 +21,11 @@ async function check(browser,origin,width){
     reducedMotion:width===768?'reduce':'no-preference'
   });
   const errors = [];
+  const tags = [];
+  await page.route('https://www.googletagmanager.com/**', route=>{
+    tags.push(route.request().url());
+    return route.fulfill({contentType:'text/javascript',body:''});
+  });
   page.setDefaultTimeout(30000);
   page.on('pageerror',e=>errors.push(e.message));
   page.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
@@ -41,6 +46,9 @@ async function check(browser,origin,width){
     else await page.keyboard.press('Escape');
   }
   await page.locator('#replay').waitFor();
+  assert.equal(tags.length,0);
+  await page.click('#analyticsNo');
+  assert.equal(await page.evaluate(()=>localStorage.knAnalyticsV1),'no');
   assert.equal(await page.locator('#folio').textContent(),'PORTFOLIO');
   assert.equal(await page.locator('.actions a').count(),1);
   assert.equal(await page.locator('.actions a').getAttribute('href'),'#contact');
@@ -218,6 +226,23 @@ async function check(browser,origin,width){
       await page.waitForTimeout(500);
       await page.screenshot({path:'.qa/projects'+width+'.jpg'});
     }
+  }
+  assert.equal(tags.length,0);
+  if(width===390 || width===1440){
+    const settings=async()=>{
+      await page.click('#commands');
+      await page.click('#analyticsOptions');
+    };
+    await settings();
+    await Promise.all([page.waitForRequest('**/gtm.js?*'),page.click('#analyticsYes')]);
+    await settings();
+    await page.click('#analyticsYes');
+    assert.equal(await page.locator('head script[src*="gtm.js"]').count(),1);
+    assert.deepEqual(tags,['https://www.googletagmanager.com/gtm.js?id=GTM-MFL9WB98']);
+    await settings();
+    await Promise.all([page.waitForNavigation(),page.click('#analyticsNo')]);
+    assert.equal(await page.evaluate(()=>localStorage.knAnalyticsV1),'no');
+    assert.equal(tags.length,1);
   }
   assert.deepEqual(errors,[]);
   await page.close();

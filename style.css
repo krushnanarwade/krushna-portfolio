@@ -3,6 +3,13 @@
 @font-face{font-family:Inter;src:url(inter.woff2);font-weight:100 900;font-display:swap}
 @font-face{font-family:Jet;src:url(jetbrains-mono.woff2);font-display:swap}
 *{box-sizing:border-box}
+#analyticsChoice{position:fixed;z-index:50;bottom:max(12px,env(safe-area-inset-bottom));left:12px;width:min(370px,100vw - 24px);max-height:70svh;overflow:auto;padding:16px;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 32px #0003;font:14px/1.45 Inter,sans-serif}
+#analyticsChoice p{font:13px/1.45 Inter,sans-serif;margin:6px 0 12px;color:inherit}
+#analyticsChoice div{display:flex;gap:8px}
+#analyticsChoice button{flex:1;min-height:44px;border:1px solid var(--line);border-radius:24px;font-size:13px}
+#analyticsChoice button:hover{background:var(--text);color:var(--night)}
+.boot #analyticsChoice,body:has(.hero.playing) #analyticsChoice{visibility:hidden}
+main #analyticsOptions{font-size:14px;margin-top:16px;text-decoration:underline}
 :root{color-scheme:dark;--line:#ffffff25;--accent:#9f9f9f;--cyan:#a1a1a1;--muted:#a4a4a4;scroll-padding-top:96px;scroll-behavior:smooth}
 body{margin:0;background:#060606;color:#f6f6f6;font:16px/1.6 Inter,sans-serif}
 ::selection{background:#6b6b6b;color:white}
