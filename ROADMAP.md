@@ -2,6 +2,11 @@
 
 Hosting on Render · GitHub Actions checks main before deployment
 
+## Portfolio visual refinement
+- [x] Establish a shared type scale and spacing based on 8 px for section and card layouts.
+- [x] Add subtle silver surfaces and ambient light to navigation, projects, services and contact.
+- [x] Improve the score and timing hierarchy without adding blur to the game canvas.
+
 ## KN7 batting stance · automatic release via main
 - [x] Verify WebGL gameplay at eight widths, shot timing, replay and scorecard export.
 - [x] Keep first person as the default and offer Behind batter in Camera settings.

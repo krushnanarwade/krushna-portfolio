@@ -554,3 +554,55 @@ img.skeleton:not(.lit){animation-play-state:paused!important}
 /* Clip invalidation from the opening animation to the hero. */
 .hero{contain:layout paint}
 .playing #folio b,.playing #name b{will-change:transform,opacity}
+
+/* Shared spacing, type and silver surfaces for the portfolio. */
+:root{
+  --gap:clamp(24px,4vw,72px);
+  --section-title:clamp(40px,5vw,80px);
+  --project-title:clamp(32px,4vw,64px);
+  --body-copy:clamp(16px,1.2vw,20px);
+  --glass:rgba(16,17,20,.78);
+  --rim:#ffffff20;
+  --ambient:rgba(162,186,215,.085);
+  --lift-shadow:0 16px 40px #0003;
+}
+:root[data-theme=light]{
+  --glass:rgba(255,255,255,.86);
+  --rim:#15263d24;
+  --ambient:rgba(99,132,172,.105);
+  --lift-shadow:0 16px 40px #24345212;
+}
+:root header.compact{
+  background:linear-gradient(112deg,var(--ambient),transparent 58%),var(--glass);
+  box-shadow:inset 0 -1px var(--rim),0 8px 24px #0001;
+}
+@media(max-width:768px),(prefers-reduced-motion:reduce){
+  :root header.compact{background:var(--night);backdrop-filter:none}
+}
+main section:is(#about,#skills,#work,#services,#experience,#contact){
+  padding-block:clamp(64px,8vw,144px);
+}
+:is(#about,#skills,#work,#services,#experience) h2{font-size:var(--section-title);line-height:1.04;text-wrap:balance}
+section .index{gap:16px;margin-bottom:24px;font-size:12px;letter-spacing:.12em}
+#work .copy h3{font-size:var(--project-title);line-height:1.05}
+:is(.copy,.cards,.skill,.reach) p{font-size:var(--body-copy);line-height:1.6}
+#skills .skill button{padding-block:clamp(24px,2.4vw,40px)}
+#work .feature{padding-block:clamp(48px,7vw,128px)}
+#work .studio{box-shadow:inset 0 1px #ffffff29,var(--lift-shadow);border-color:var(--rim)}
+#work .copy,.cards:not(.projects)>div{
+  padding:clamp(16px,2vw,32px);
+  border:1px solid var(--rim);border-radius:24px;
+  background:linear-gradient(140deg,var(--ambient),transparent 55%),var(--glass);
+  box-shadow:inset 0 1px #ffffff12,var(--lift-shadow);
+}
+#work .copy>:last-child{margin-bottom:0}
+#services .cards{gap:24px;margin-top:48px;align-items:stretch}
+#services .cards h3{margin-top:16px}
+:root :is(#services,#contact){
+  background-image:radial-gradient(ellipse at 84% 18%,var(--ambient),transparent 55%);
+}
+@media(max-width:600px){
+  #work .copy,.cards:not(.projects)>div{border-radius:16px;padding:16px}
+  #work .feature{gap:16px}
+  #services .cards{margin-top:32px;gap:16px}
+}

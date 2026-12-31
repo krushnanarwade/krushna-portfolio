@@ -171,3 +171,14 @@
  #arena #broadcast{padding:6px 10px;gap:8px}
  #arena #broadcast strong{font-size:18px}
 }
+
+/* Separate live score and timing from supporting information. */
+#arena.playing :is(#readout,#broadcast){
+  background:linear-gradient(120deg,#202732de,#080b10ca);
+  box-shadow:inset 0 1px #ffffff20,0 4px 16px #0002;
+  font-variant-numeric:tabular-nums;
+}
+#arena.playing #readout{padding:8px;bottom:8px;left:8px}
+#arena.playing #resultKN{font-size:clamp(16px,2cqw,20px);line-height:1.1}
+#arena.playing #aimKN{color:#d7dee8}
+#arena.playing #broadcast strong{font-variant-numeric:tabular-nums}
