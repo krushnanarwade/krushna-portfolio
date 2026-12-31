@@ -1,24 +1,53 @@
-﻿# Bat My Name
+# KN7 Cricket · The Finisher Experience
 
-Run `python -m pip install -r requirements.txt`, then `python app.py` and open http://127.0.0.1:8000/#signature. For static hosting, run `python build.py` and serve `dist/` over HTTP. The Render build command and publish directory stay unchanged. Three.js r180 ships locally in two ES modules under the MIT license. No npm step is needed in production.
+## Run locally
+
+Use `python -m pip install -r requirements.txt`, then `python app.py`. Open http://127.0.0.1:8000/#signature. For static hosting run `python build.py` and serve `dist/` over HTTP. The existing Render build and publish settings are unchanged. Three.js r180 ships locally under the MIT license. No new dependency, analytics service or backend was added.
 
 ## Play
 
-- Play Cricket starts the selected mode. Watch Demo uses the same engine and collision rules, with assisted inputs. Demo scores never update records.
-- Click, tap, press Space or use HIT when the marker is near the centre. Aim left or right with A/D, arrows or a swipe. Repeat a side to straighten. W/up selects loft, S/down selects ground. On touch, swipe up or down. Swing once per delivery.
-- Escape pauses or leaves fullscreen. M toggles sound when the game has focus. Skip advances the shot simulation to its result. Pause and End game return to the lobby. Switching games saves the current match in memory. Records and audio preference use local storage.
-- Bat My Name needs seven scoring shots. Super Over lasts six balls. Practice allows unlimited deliveries. A wicket never removes letters. Singles, doubles and triples use simulated travel distance with thresholds at 21 and 37 m. Crossing the 52 m rope earns four after ground contact or six on the full.
+- Click, tap, press Space or use HIT. Release near the middle of the timing band. Holding builds power over about 0.7 seconds. A/D or left/right selects a side. Repeat the same side to straighten. Mouse movement adjusts direction. W/up lofts, S/down defends. Swipe on the pitch to choose a shot.
+- Automatic selection considers line, length, height, speed and timing. Choose a fixed technique in Settings. Good contact adds 20%, perfect adds 35%, and hitting the sweet spot adds 10%. Press H or the gold button during a delivery to spend a full meter on the helicopter shot. A miss still costs the charge.
+- Escape pauses or leaves fullscreen. M toggles audio. Use R to watch the last resolved shot. Analysis is available through Pause or the results screen. Native sharing, WhatsApp, copying a challenge URL and PNG downloads always require a user action. Nicknames are optional. Links use www.krushnanarwade.space with the selected mode.
+- Bat My Name requires seven scoring shots. Wickets preserve letters. The Finisher needs 16 off six with one wicket. Ending on 15 is a tie. Last Ball Hero requires a six. Super Over lasts six balls. Practice Nets supports a fixed delivery and pace. The demo never writes records.
+- Ground shots use distance bands at 21 m and 37 m. Reaching the 52 m rope on the full earns six. A prior bounce makes it four. Six fielders run at up to 5.5 m/s and can intercept or catch. Distances stop at the simulated end of the shot, including the boundary. Timing accuracy is the share of balls with good or perfect contact.
 
 ## Implementation
 
-- `playground.js`, `cricket.css`, `stadium.svg` provide the selector and lightweight preview near the footer. `shoot.js` mounts on Basketball selection and disposes on exit. The two games share the original SVG letter outlines.
-- `innings.js` owns the 360 Hz simulation. Gravity is 9.81 m/s². The shot starts about 270 ms before predicted contact. Timing assistance changes swing duration. Collision checks transform the ball into the moving blade's coordinate system. Timing, direction and loft determine launch velocity. The arcade model uses assisted footwork, simplified drag and no fielders.
-- `stadium.js` generates geometry and textures. The rendered ball grows slightly with distance for visibility. The collision radius remains 37 mm. WebGL2 failure or context loss selects a simpler Canvas projection with the same physics. The initial quality tier uses device hints and the graphics renderer. Slow frames lower resolution. No GLB models, external images, audio files or remote APIs are required.
-- `cricket.js` owns input, game phases, rendering schedule, sound, score and visibility. Stored best scores are per mode. Hidden or offscreen matches pause until resumed.
+- `playground.js` and `cricket.css` manage the selector, game loading, settings, transitions and shared SVG lettering. The existing basketball module is unchanged.
+- `bat.js` computes the pose and swept collision in the moving bat frame. It uses a tapered blade, cylindrical handle approximation and a 37 mm ball. Relative normal speed, wrist motion, energy transfer, edge offset and spin affect the exit. The model uses assisted reach, simplified drag and a fixed 360 Hz step.
+- `innings.js` simulates deliveries, fielding and scoring. `match.js` resolves targets and replays the release, initial field positions and recorded stroke on an isolated score. The wagon wheel retains at most 60 outcomes.
+- `cricket.js` handles controls, audio, timing, pause, render scheduling, settings and match progression. `scorecard.js` generates the PNG locally.
+- `stadium.js` creates the procedural WebGL scene. `flat.js` is a simplified single-camera Canvas renderer. Devices without WebGL2 skip the Three.js import. After context loss the match continues in Canvas. Distant balls are enlarged for readability. Auto quality adapts resolution to frame time.
 
-## Local validation
+## Verification
 
-Run `node innings.test.mjs`, `python build.py`, `python -m unittest -v` and `node browser-check.cjs`. The last check requires Chrome and the existing Playwright Core setup from CI. The physics tests cover seven delivery types, early and late misses, assisted swings, perfect shots, boundaries, wickets, duplicate score prevention and alternative modes.
+After building, run `python -m unittest -v`, `node innings.test.mjs`, `node browser-check.cjs` and `node kn7-check.cjs`. Browser checks require Chrome and the existing Playwright Core setup from CI. Use `QA_CAPTURE=1` to retain game screenshots in .qa.
+
+The physics suite exercises 264 combinations of 11 deliveries, eight strokes and three difficulty settings. Identical timing with the blade shifted sideways produced a sweet spot, two edges or a complete miss. Additional checks cover wickets, catches, boundaries, duplicate scoring, seven letters, power, target outcomes and immutable replay.
+
+### Current local measurements
+
+A 900 × 760 headless Chrome run on each static export used the same local HTTP harness, software WebGL enabled and a returning portfolio session. Initial load uses the navigation load event. Startup measures demo activation to detection of the game canvas, excluding the camera introduction. Frame figures count animation callbacks during the first 5.5 seconds, which now include the opening. They do not measure physical display refresh.
+
+| Measurement | Previous | KN7 |
+| --- | ---: | ---: |
+| Portfolio load event | 527 ms | 587 ms |
+| Initial game requests | 0 | 0 |
+| Demo click to canvas | 1,733 ms | 517 ms |
+| Frame callbacks per second | 113.4 | 116.4 |
+| JS heap after four switches, KiB | 5,346 | 5,606 |
+
+Each column is one run. The 60 ms increase in initial load and the faster canvas detection need repeated sampling before attributing either to the changes. Forced-GC heap measurements after each return to basketball were 5,232 / 5,248 / 5,278 / 5,346 KiB before and 5,491 / 5,503 / 5,551 / 5,606 KiB after. GPU memory was not measured.
+
+Chrome checked 360, 390, 430, 768, 1024, 1366, 1440 and 1920 px. The 768 px timing bar was narrowed after a control overlap. The repeat sweep found no overlapping HUD controls or page overflow. Last Ball Hero scored six with a tap and Space in separate runs. Replay preserved totals and PNG downloads succeeded. The demo scored 36 runs from seven balls. Low quality at 390 px recorded 1.66 s to the canvas and 112.1 frame callbacks/s during a 21-run, four-ball Finisher win. Four pointer releases took 2.4–6.8 ms to update the feedback DOM. This excludes display and hardware input latency. H consumed a full charge and a forced WebGL context loss switched to Canvas without a page error.
+
+Physical Android, iOS, 8 GB integrated graphics, native share sheets, WhatsApp delivery and haptics still need device testing. No score was sent externally. Profile sustained frame times and memory through several matches on the target laptop before changing the default quality thresholds.
+
+
+## Previous release measurements · Bat My Name
+
+Historical results below predate KN7.
 
 ### Portfolio loading
 

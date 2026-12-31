@@ -1,10 +1,13 @@
+import {sharing} from './scorecard.js';
+import {situation,accuracy,replayOf,modes} from './match.js';
 import {step,advance,delivery,newScore,swing,clamp} from './innings.js';
-import {stadium,flat} from './stadium.js';
+import {suggest} from './bat.js';
+import {flat} from './flat.js';
 
 const $=id=>document.getElementById(id);
 const quiet=()=>document.documentElement.classList.contains('still');
 function audio(){
-  let ctx,noise,enabled=false;
+  let ctx,noise,gain,enabled=false;
   function note(hz,len,volume,wait=0){
     if(!enabled||!ctx)return;
     const t=ctx.currentTime+wait,g=ctx.createGain(),src=hz?ctx.createOscillator():ctx.createBufferSource();
@@ -22,59 +25,129 @@ function audio(){
       noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
       const data=noise.getChannelData(0);
       for(let i=1;i<data.length;i++)data[i]=.83*data[i-1]+.17*(2*Math.random()-1);
-      const bg=ctx.createBufferSource(),gain=ctx.createGain();
+      const bg=ctx.createBufferSource();gain=ctx.createGain();
       bg.buffer=noise;bg.loop=true;gain.gain.value=.036;
       bg.connect(gain).connect(ctx.destination);bg.start();
     }
     ctx.resume();
   }
-  return {enable,note,close:()=>ctx?.close()};
+  return {enable,note,ambience:v=>{if(gain)gain.gain.setTargetAtTime(v,ctx.currentTime,.12)},close:()=>ctx?.close()};
 }
-export function play({arena,mode,demo,letters,saved,quit}){
+export function play({canvas:surface,stadium,arena,mode,demo,config,letters,saved,quit}){
   const score=saved?.score||newScore(),key='knCricket_'+mode;
   const events=new AbortController(),fx=audio();
   const listen=(el,type,fn)=>el.addEventListener(type,fn,{signal:events.signal});
-  let d=saved?.ball||delivery(score,mode),best=0,paused=false,finished=false,visible=true;
+  sharing(listen,score,mode,demo);
+  let d=saved?.ball||delivery(score,mode,config),best=0,paused=false,finished=false,visible=true;
   let view,raf=0,last=0,carry=0,sound=false,pointer,finishAt=0,skip=false;
   try{best=+localStorage[key]||0}catch{}
   const field=$('field'),hud=$('playHUD'),label=$('resultKN'),bar=$('gauge').firstChild;
   function camera(fallback=false){
-    const canvas=document.createElement('canvas');
+    const canvas=fallback?document.createElement('canvas'):surface;
     field.replaceChildren(canvas);
     if(!fallback){
       try{
-        view=stadium(canvas);
+        view=stadium(canvas,config.quality);
         listen(canvas,'webglcontextlost',e=>{
           e.preventDefault();view.dispose();camera(true);draw();
         });
         return;
       }catch{canvas.remove();return camera(true)}
     }
-    view=flat(canvas);
+    view=flat(canvas);$('angleKN').hidden=true;
   }
-  camera();
-  function draw(){view?.draw(d,quiet(),finished?d.time-finishAt:0)}
+  $('angleKN').hidden=false;camera(!stadium);
+  let intro=3,replay=null,previous=saved?.previous||null;
+  if(!saved&&!quiet()&&!arena.dataset.introduced){
+    intro=0;arena.dataset.introduced='yes';$('knIntro').hidden=false;
+  }
+  function finishIntro(){intro=3;$('knIntro').hidden=true;arena.focus({preventScroll:true})}
+  listen($('skipKN'),'click',finishIntro);
+  function draw(){
+    const frame=replay?.copy||d;
+    frame.camera=replay?$('angleKN').value:config.camera;
+    view?.draw(frame,quiet(),finished&&!replay?d.time-finishAt:0,intro);
+  }
+  function display(){
+    $('broadcast').hidden=!!replay;
+    hud.hidden=paused||finished||!!replay;
+    $('freeze').hidden=hud.hidden;
+    $('breakKN').hidden=!paused||!!replay;
+    $('wonKN').hidden=!finished||!!replay;
+    $('progressKN').hidden=mode!=='name'||!!replay;
+    $('targetKN').hidden=mode==='name'||!!replay||finished||paused;
+    $('cinemaKN').hidden=!replay;
+    $('analysisKN').hidden=true;
+  }
+  function endReplay(){
+    replay=null;stop();display();draw();
+    if(!paused&&!finished){arena.focus({preventScroll:true});fx.enable(sound);wake()}
+    else $(finished?'againKN':'resumeKN').focus({preventScroll:true});
+  }
+  function startReplay(){
+    const source=d.phase==='result'?d:previous;
+    if(!source||replay||intro<2.5)return;
+    field.querySelectorAll('i').forEach(star=>star.remove());
+    release(true);stop();replay=replayOf(source);display();wake();
+    $('skipReplay').focus({preventScroll:true});
+  }
+  listen($('replayKN'),'click',startReplay);
+  listen($('skipReplay'),'click',endReplay);listen($('returnKN'),'click',endReplay);
+  function review(){
+    const shot=d.phase==='result'?d:previous;
+    if(!shot)return;
+    const impact=shot.contact;
+    $('shotKN').textContent=[shot.type+' '+shot.speed.toFixed(1)+' km/h',shot.swing?.shot,shot.swing?.timing,
+      impact?.zone,impact&&impact.speed.toFixed(1)+' km/h exit',impact&&impact.angle.toFixed(1)+'° launch',
+      impact&&impact.direction.toFixed(1)+'° direction',impact&&shot.dist.toFixed(1)+' m',shot.feedback].filter(Boolean).join(' · ');
+    const c=$('wheelKN').getContext('2d');
+    c.clearRect(0,0,260,180);c.strokeStyle='#879686';c.beginPath();c.ellipse(130,90,112,82,0,0,Math.PI*2);c.stroke();
+    for(const item of score.history){
+      if(item.angle==null)continue;
+      const theta=item.angle*Math.PI/180,len=Math.min(1,item.distance/61);
+      c.strokeStyle=item.runs===6?'#d4af37':item.wicket?'#ed6356':'#dde1e7';
+      c.beginPath();c.moveTo(130,106);c.lineTo(130+104*len*Math.sin(theta),106-96*len*Math.cos(theta));c.stroke();
+    }
+    $('breakKN').hidden=$('wonKN').hidden=true;$('analysisKN').hidden=false;$('backKN').focus();
+  }
+  for(const id of ['reviewKN','finalReview'])listen($(id),'click',review);
+  listen($('backKN'),'click',display);
+  function updateTarget(){
+    const m=situation(mode,score),tail=score.history.slice(-6).map(x=>x.wicket?'W':x.runs).join(' ');
+    d.targetText=m.info;
+    $('deliveryKN').textContent=d.type+' · '+d.speed.toFixed(1)+' km/h';
+    $('targetKN').textContent=(m.left===1&&m.target?'LAST BALL · ':'')+m.info+(tail?'   /   '+tail:'');
+    $('reviewKN').disabled=!previous&&d.phase!=='result';
+  }
+
   const resize=new ResizeObserver(()=>{view?.resize();draw()});resize.observe(field);
   function stats(){
-    $('runs').textContent=score.runs+' runs';
+    $('runs').textContent=score.runs+' / '+score.wickets;
     $('balls').textContent=score.balls+(mode==='over'?'/6':'')+(score.balls===1&&mode!=='over'?' ball':' balls');
     $('records').textContent=summary()+' · '+score.hits+' hits · '+score.wickets+' wickets';
-    letters(score.letters,!!d.runs);
+    letters(score.letters,!!d.runs);updateTarget();
   }
   function summary(){
-    return score.runs+' runs · '+score.balls+' balls · '+score.fours+' fours · '+score.sixes+' sixes · Best '+best;
+    const count=(n,word)=>n+' '+word+(n===1?'':'s');
+    return [count(score.runs,'run'),count(score.balls,'ball'),count(score.fours,'four'),score.sixes+(score.sixes===1?' six':' sixes'),'Best '+best].join(' · ');
   }
   function cue(){
     const swingTime=d.time+.27-d.at,now=Math.abs(swingTime)<=d.window;
     const active=d.phase==='flight'&&!d.swing;
     label.classList.toggle('bowled',!!d.wicket);
-    const msg=d.feedback||(active&&now?'Swing now':d.type);
+    $('gauge').hidden=!config.assist;
+    const msg=d.feedback||(active&&now&&config.assist?'Swing now':d.type);
     if(label.textContent!==msg){
       label.textContent=msg;
-      label.style.color=active&&now?'#4ade80':'#f5f5f7';
+      label.style.color=active&&now&&config.assist?'#4ade80':'#f5f5f7';
       if(d.runs>=4&&!quiet())label.animate([{transform:'scale(1.7) translateY(-14px)'},{transform:'none'}],{duration:540});
     }
-    const aim=(demo?'Demo · ':'')+['Left','Straight','Right'][1+d.side]+' · '+(d.loft?'Loft':'Ground');
+    const aim=(demo?'Demo · ':'')+(d.swing?.shot||suggest(d))+' · '+Math.round(d.speed)+' km/h';
+    const special=$('specialKN');
+    special.disabled=demo||score.meter<100||!!d.swing||d.phase!=='flight';
+    const title=score.meter===100?'Helicopter shot ready':'Finisher '+score.meter+'%';
+    if(special.textContent!==title)special.textContent=title;
+    special.style.setProperty('--fill',score.meter+'%');
     if($('aimKN').textContent!==aim)$('aimKN').textContent=aim;
     bar.style.transform='translateX('+Math.round(100*clamp(.5+swingTime*.2/d.window))+'%)';
     const action=finished||['hit','result'].includes(d.phase)?'Skip':'HIT';
@@ -88,99 +161,163 @@ export function play({arena,mode,demo,letters,saved,quit}){
     cancelAnimationFrame(raf);last=raf=0;fx.enable(false);
   }
   function pause(on){
+    if(replay){endReplay();if(finished||paused)return}
     if(finished||paused===on)return;
-    paused=on;$('breakKN').hidden=!on;hud.hidden=on;$('freeze').hidden=on;
+    release(true);paused=on;$('breakKN').hidden=!on;hud.hidden=on;$('freeze').hidden=on;
+    display();$('knIntro').hidden=on||intro>=2.5;
     if(on){stop();$('resumeKN').focus({preventScroll:true})}
     else{arena.focus({preventScroll:true});fx.enable(sound);wake()}
   }
   function finish(){
     finished=true;finishAt=d.time;
     $('freeze').hidden=true;hud.hidden=true;$('wonKN').hidden=false;
-    $('victory').textContent=demo?'DEMO COMPLETE':mode==='over'?'SUPER OVER COMPLETE':'WELL PLAYED!';
-    $('wonKN').querySelector('p').textContent=mode==='over'?"Let's build something together.":"You built my name. Let's build something together.";
-    $('totals').textContent=summary();
+    const result=situation(mode,score).result,won=result==='Won';
+    d.won=won||result==='Complete';
+    $('victory').textContent=demo?'DEMO COMPLETE':won?'FINISHED IN STYLE.':result==='Lost'?'CHALLENGE LOST':result==='Tie'?'MATCH TIED':mode==='over'?'SUPER OVER COMPLETE':'WELL PLAYED!';
+    $('wonKN').querySelector('strong').textContent=won?'KRUSHNA 07':'KRUSHNA';
+    $('wonKN').querySelector('p').textContent=won?"You handled the pressure. Let's build something together.":mode==='name'?"You built my name. Let's build something together.":modes[mode];
+    $('totals').textContent=summary()+' · '+accuracy(score)+'% timed';
+    $('targetKN').hidden=true;
+    $('againKN').textContent=mode==='hero'?'Retry':'Play Again';
+
     $('againKN').focus({preventScroll:true});
-    [392,494,587,784].forEach((f,i)=>fx.note(f,.32,.084,.14*i));
-    if(!quiet()&&mode==='name'){
+    if(won||result==='Complete')[392,494,587,784].forEach((f,i)=>fx.note(f,.32,.084,.14*i));
+    if(!quiet()&&(mode==='name'||won)){
       for(const x of [15,80,35,68]){
         for(let i=0;i<12;i++){
           const star=document.createElement('i');
-          star.style.cssText='position:absolute;top:'+ (x%30+8)+'%;left:'+x+'%;width:3px;height:4px;background:white;pointer-events:none';
+          star.style.cssText='position:absolute;top:'+ (x%30+8)+'%;left:'+x+'%;width:3px;height:4px;background:'+(i%2?'#d4af37':'white')+';pointer-events:none';
           field.append(star);
           star.animate([{transform:'scale(0)'},{transform:'rotate('+30*i+'deg) translateX(85px)',opacity:0}],{delay:x*9,duration:850}).finished.finally(()=>star.remove());
         }
       }
     }
   }
+  function situationLast(){return mode==='hero'||(mode==='finisher'&&score.balls===5)}
   function tick(){
     const prev=d.phase,bounced=d.down;
     if(demo&&!d.swing){d.loft=score.balls%2===0;d.side=score.balls%3-1;if(d.time+.27>=d.at)swing(d)}
     advance(d);
+    if(d.time<0&&Math.floor(d.time*2)!==Math.floor((d.time-step)*2))fx.ambience(situationLast()?.009:mode==='finisher'?.045+.01*score.balls:.036);
+    if(prev==='run'&&d.phase==='flight')fx.note(330,.065,.035);
+    if(prev==='run'&&Math.floor(d.time*6)!==Math.floor((d.time-step)*6))fx.note(76,.09,.024);
+    if(situationLast()&&d.time<0&&Math.floor(d.time*2)!==Math.floor((d.time-step)*2))fx.note(64,.22,.125);
     if(!bounced&&d.down)fx.note(135,.14,.12);
-    if(d.phase==='hit'&&prev!=='hit'){fx.note(0,.1,.88);fx.note(305,.11,.18)}
+    if(d.phase==='hit'&&prev!=='hit'){const v=d.contact.transfer*(d.swing.soft?.35:1);
+      fx.note(0,.1,.9*v);fx.note(960-670*v,.15,.2*v);
+      if(d.swing.special)fx.note(150,.24,.25);
+      if(config.haptic&&!demo)navigator.vibrate?.(Math.round(32*v))}
     if(d.phase==='result'&&prev!=='result'){
       if(!demo&&mode!=='practice'&&score.runs>best){
         best=score.runs;try{localStorage[key]=best}catch{}
       }
-      if(d.wicket){fx.note(730,.1,.13);fx.note(430,.16,.1,.07)}
-      if(d.runs){fx.note(0,.98,d.runs>=4?.6:.23);fx.note(680,.21,.092,.11)}
+      if(d.wicket&&!d.caught){fx.note(730,.1,.13);fx.note(430,.16,.1,.07)}
+      if(d.runs){fx.note(0,.98,d.runs===6?.82:d.runs===4?.57:.23);fx.note(680,.21,.092,.11)}
       stats();
     }
   }
   function frame(ts){
     raf=0;
     const dt=last?Math.min(.09,(ts-last)/1000):0;last=ts;
+    if(replay){
+      if(replay.play(dt)){endReplay();return}
+      draw();wake();return;
+    }
+    if(intro<2.5){
+      intro+=dt;
+      if(quiet()||intro>=2.5)finishIntro();
+      draw();wake();return;
+    }
     if(finished){
+
       d.time+=dt;draw();
       if(d.time-finishAt>(quiet()?.9:1.85)){stop();return}
     }else{
-      const fast=d.phase==='hit'?(d.time-d.impact<.083&&d.loft&&!quiet()?.57:3.7):1;
+      const fast=d.phase==='hit'?(d.time-d.impact<.083&&d.swing.loft&&!quiet()?.57:3.7):1;
       carry+=dt*fast;
       while(carry>=step){tick();carry-=step}
       if(skip){while(d.phase==='hit')tick()}
       if(d.phase==='result'&&(skip||d.time-d.end>.97)){
-        if(score.letters===7||mode==='over'&&score.balls===6)finish();
+        if(situation(mode,score).result)finish();
         else{
-          const next=delivery(score,mode);next.side=d.side;next.loft=d.loft;d=next;
+          previous=d;
+          const next=delivery(score,mode,config);
+          next.initialField=d.fielders.map(p=>({...p}));
+          next.fielders=next.initialField.map(p=>({...p}));
+          next.side=d.side;next.loft=d.loft;next.defend=d.defend;next.aim=d.aim;d=next;updateTarget();
         }
       }
       skip=false;cue();draw();
     }
     wake();
   }
-  function hit(){
-    if(paused||finished)return;
+  function hit(charge=0){
+    if(paused||finished||replay||intro<2.5)return;
     arena.focus({preventScroll:true});
     if(['hit','result'].includes(d.phase))skip=true;
-    else if(!demo)swing(d);
+    else if(!demo)swing(d,charge);
   }
   function aim(key){
     if((d.swing&&d.phase==='flight')||demo||paused||finished)return;
     if(key==='a'||key==='d'){const side=key==='a'?-1:1;d.side=d.side===side?0:side}
-    else d.loft=key==='w';
+    else{d.loft=key==='w';d.defend=key==='s'}
+    d.manual='';
   }
-  listen(field,'pointerdown',e=>{
-    if(e.isPrimary&&e.button===0){pointer=e;field.setPointerCapture(e.pointerId)}
+  let held=null;
+  function begin(){
+    if(paused||finished||demo||replay||intro<2.5||held!==null)return;
+    held=performance.now();
+    $('hitKN').classList.add('holding');
+  }
+  function release(cancel=false){
+    const charge=held===null?0:clamp((performance.now()-held-110)/580);
+    held=null;$('hitKN').classList.remove('holding');
+    if(!cancel)hit(charge);
+  }
+  for(const target of [field,$('hitKN')]){
+    listen(target,'pointerdown',e=>{
+      if(e.isPrimary&&e.button===0){pointer=e;target.setPointerCapture(e.pointerId);begin()}
+    });
+    listen(target,'pointercancel',()=>{pointer=null;release(true)});
+    listen(target,'pointerup',e=>{
+      if(pointer?.pointerId!==e.pointerId)return;
+      const x=e.clientX-pointer.clientX,y=e.clientY-pointer.clientY;pointer=null;
+      if(target===field&&e.pointerType!=='mouse'&&Math.hypot(x,y)>23){
+        release(true);aim(Math.abs(x)>Math.abs(y)?x<0?'a':'d':y<0?'w':'s');
+      }else release();
+    });
+  }
+  listen(field,'pointermove',e=>{
+    if(e.pointerType!=='mouse'||pointer||demo||paused||d.swing||finished)return;
+    const box=field.getBoundingClientRect();
+    d.aim=(clamp((e.clientX-box.left)/box.width)-.5)*.32;
   });
-  listen(field,'pointercancel',()=>pointer=null);
-  listen(field,'pointerup',e=>{
-    if(pointer?.pointerId!==e.pointerId)return;
-    const x=e.clientX-pointer.clientX,y=e.clientY-pointer.clientY;pointer=null;
-    if(Math.hypot(x,y)<23)hit();
-    else aim(Math.abs(x)>Math.abs(y)?x<0?'a':'d':y<0?'w':'s');
+  listen(arena,'keyup',e=>{
+    if(e.key===' '&&held!==null){e.preventDefault();release()}
   });
+  listen(window,'blur',()=>release(true));
+
+  function special(){
+    if(!demo&&!paused&&!finished&&swing(d,1,true))arena.focus({preventScroll:true});
+  }
+  listen($('specialKN'),'click',special);
   listen(arena,'keydown',e=>{
-    if(e.ctrlKey||e.metaKey||e.altKey||finished)return;
+    if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,select'))return;
     const k=({ArrowUp:'w',ArrowDown:'s',ArrowRight:'d',ArrowLeft:'a'})[e.key]||e.key.toLowerCase();
+    if(replay){if(k==='escape'||k==='r')endReplay();return}
+    if(!$('shareKN').hidden)return;
+    if(k==='r'&&!e.repeat){startReplay();return}
+    if(finished)return;
+    if(k==='h'&&!e.repeat){special();return}
     if(k==='escape'){pause(!paused);return}
     if(paused||!['a','d','w','s',' ','m'].includes(k)||k===' '&&e.target!==arena)return;
     e.preventDefault();if(e.repeat)return;
-    if(k===' ')hit();else if(k==='m')$('sound').click();else aim(k);
+    if(k===' ')begin();else if(k==='m')$('sound').click();else aim(k);
   });
-  listen($('hitKN'),'click',hit);listen($('freeze'),'click',()=>pause(true));
+  listen($('hitKN'),'click',e=>{if(!e.detail)hit()});listen($('freeze'),'click',()=>pause(true));
   listen($('resumeKN'),'click',()=>pause(false));listen($('quitKN'),'click',quit);
   function visibility(){
-    if(!visible||document.hidden){pause(true);stop()}
+    if(!visible||document.hidden){if(replay)endReplay();pause(true);stop()}
     else if(finished&&d.time-finishAt<1.85)wake();
   }
   listen(document,'visibilitychange',visibility);
@@ -189,10 +326,10 @@ export function play({arena,mode,demo,letters,saved,quit}){
   const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;visibility()});
   observer.observe(arena);
   $('progressKN').hidden=mode!=='name';$('broadcast').hidden=$('freeze').hidden=hud.hidden=false;
-  arena.focus({preventScroll:true});stats();cue();draw();wake();
+  display();arena.focus({preventScroll:true});stats();cue();draw();wake();
   return {
     sound(on){sound=on;fx.enable(on&&!paused&&!finished)},
-    save(){if(!finished&&!demo)return {score,ball:d}},
+    save(){if(!finished&&!demo)return {score,ball:d,previous}},
     dispose(){
       stop();events.abort();observer.disconnect();resize.disconnect();view.dispose();view=null;fx.close();$('progressKN').hidden=false;
     }

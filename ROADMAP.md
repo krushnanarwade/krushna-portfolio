@@ -2,12 +2,22 @@
 
 Hosting on Render · GitHub Actions checks main before deployment
 
+## KN7 Cricket
+- [x] Review architecture, basketball controls, rendering, timing and baseline performance.
+- [x] Verify swept contact and batting input.
+- [x] Verify shot selection, helicopter, bowling, cameras and stadium.
+- [x] Verify match outcomes, replay isolation, PNG downloads, tablet HUD fix, all eight requested widths, context recovery and portfolio regression. See [measurements and controls](CRICKET.md).
+- [ ] Confirm physical-device performance, haptics and native sharing. No external messages were sent.
+- [x] Approved for release through GitHub Actions and Render.
+- [ ] Verify KN7 on the public domain.
+
 ## Google Analytics · 31 December 2026
 
 - [x] Load GTM-MFL9WB98 from the shared head script on the home and 404 pages after opt-in. Keep advertising consent denied and honor Global Privacy Control.
 - [x] Add Menu → Analytics settings for withdrawal. Remove GA cookies and reload on withdrawal.
 - [x] Verify the published container with collection intercepted locally. GA4 G-33GJM90VNM generated one page view per load and scroll events. Test campaign parameters remained intact. Static export, Python tests and Chrome checks at seven widths passed.
-- [ ] Publish to Render when approved and confirm a consenting visit in GA4 Realtime.
+- [x] Published 83f2ca7 on Render after [CI passed](https://github.com/krushnanarwade/krushna-portfolio/actions/runs/52892126097). Verified all four public files, opt-in, withdrawal, Global Privacy Control, campaign parameters and one page view per load in live Chrome.
+- [ ] Confirm receipt of a real consenting visit in GA4 Realtime. Test requests were intercepted before collection.
 
 ## Bat My Name
 
