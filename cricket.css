@@ -197,6 +197,7 @@
 #stickKN i{width:38%;height:38%;border-radius:50%;background:#ffffff70;border:1px solid #fff8}
 #stickKN:before{content:"▲";position:absolute;top:2px;color:#fffc;font-size:10px}
 #arena.playing #playHUD #hitKN{right:calc(20px + var(--key))}
+#arena.playing #playHUD #runKN{right:calc(22px + 2*var(--key));bottom:16px}
 #arena.playing #playHUD #defendKN{bottom:calc(24px + var(--key))}
 #arena.playing #playHUD #specialKN{left:auto;right:calc(20px + var(--key));bottom:calc(24px + var(--key));font-size:11px;background:linear-gradient(to top,#775618 var(--fill),#101114ba var(--fill))}
 #arena.playing #playHUD #specialKN:enabled{color:#ffde78;border-color:#d4af37}

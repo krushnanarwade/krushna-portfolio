@@ -52,7 +52,7 @@ $('games').innerHTML=`
  <div id="readout"><strong id="resultKN" role="status"></strong><div id="gauge"><i></i></div><span id="aimKN"></span></div>
  <div id="stickKN" role="group" aria-label="Drag to aim or use arrow keys"><i></i></div>
  <button id="loftKN">Loft</button><button id="defendKN">Defend</button>
- <button id="specialKN" disabled>Finisher 0%</button><button id="hitKN">Drive</button></div>
+ <button id="specialKN" disabled>Finisher 0%</button><button id="hitKN">Drive</button><button id="runKN" hidden>Run</button></div>
  <div id="breakKN" hidden class="inset"><strong>Paused</strong><p id="records"></p><div class="kn-actions"><button id="cameraKN">Switch camera</button><button id="resumeKN" class="primary">Resume</button><button id="reviewKN">Analysis</button><button id="quitKN">End game</button></div></div>
  <div id="wonKN" hidden class="inset"><small id="victory"></small><strong class="chrome">KRUSHNA</strong><p>You built my name. Let's build something together.</p><span id="totals"></span><div class="kn-actions"><a class="primary" href="#contact">Contact Me</a><button id="againKN">Play Again</button><button id="finalReview">Analysis</button><button id="cardKN">Share score</button><button id="changeKN">Change game</button><button id="switchKN">Play Basketball</button></div></div>
 </div>`;

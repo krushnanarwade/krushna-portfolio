@@ -1,12 +1,18 @@
 # KN7 Cricket · The Finisher Experience
 
+## Product direction
+
+Third-person is the default because the supplied generated reference emphasizes the complete batter, stumps and field composition. First-person remains an optional camera. Suggestions from the pasted first-person prompt are applied only where they improve the existing shared game, including delivery and shot variety, flight visibility, shot-specific movement and feedback.
+
+The referenced WhatsApp recording could not be reviewed because the video-analysis service was unavailable. No video-specific visual changes are claimed.
+
 ## Third-person batting
 
 The default WebGL camera frames the striker from behind the wicket. The vertical field of view varies from 29 degrees on desktop to 40 degrees in portrait. Press C during play or switch views from Pause. Replay adds broadcast, side and ball-follow views. The 2D fallback has a fixed view.
 
 The players, equipment, surface textures and audio are generated in the project. Articulated joint transforms, inverse kinematics and pose interpolation drive the characters. No external models, commercial game assets or recording of play are used. The generated reference was used for composition only.
 
-The match uses distance-based runs. The partner backs up, with no simulated running between wickets or run-outs. Distant support players and the crowd have simplified geometry. Gloves stay anchored to the handle. The solver allows shoulder extension for assisted shots, so extreme poses can stretch.
+The match awards distance-based runs by default. After grounded contact, tap Run or press R to attempt crossings. Each completed crossing adds one run. A fielder collecting the ball during a crossing can produce a run out. Distant support players and the crowd have simplified geometry. Gloves stay anchored to the handle. The solver allows shoulder extension for assisted shots, so extreme poses can stretch.
 
 ## First-person guard
 

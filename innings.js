@@ -28,7 +28,7 @@ export function delivery(score,mode='name',config={}){
   return {type,score,mode,config,level,fielders,releaseSpeed:vz,phase:'run',time:-1.35,ball:{x:-.22,y:2.23,z:-18.65,vx,vy,vz},
     speed:Math.hypot(vx,vy,vz)*3.6,curve,turn:turn+seam,bounce,target,height:length?height:.77,
     at:t+after,window:[.2,.155,.108][level],side:0,loft:false,manual:config.shot||'',
-    down:false,ground:false,feedback:'',swing:null};
+    down:false,ground:false,feedback:'',swing:null,runIntent:false,runClock:0,completedRuns:0,runProgress:0};
 }
 
 export {pose,swing} from './bat.js';
@@ -83,6 +83,10 @@ export function advance(d){
     if(b.vz>0&&b.z>=-.04&&b.z<.12&&Math.abs(b.x)<.15&&b.y<.75)return settle(d,0,true);
     d.dist+=speed*step;
     if(Math.hypot(b.x,b.z+10.06)>=rope)return settle(d,d.ground?4:6);
+    if(d.runIntent&&d.ground){
+      d.runClock+=step;d.runProgress=(d.runClock%1.62)/1.62;
+      if(d.runClock>=1.62){d.completedRuns++;d.runClock-=1.62}
+    }
     if(d.time-d.impact>.22){
       for(let i=0;i<d.fielders.length;i++){
         const p=d.fielders[i],dx=b.x-p.x,dz=b.z-p.z,r=Math.hypot(dx,dz);
@@ -91,7 +95,8 @@ export function advance(d){
         if(r<.83&&b.y<2.12&&b.vy<1){
           d.fielder=i;
           if(!d.ground&&b.y>.29){d.caught=true;return settle(d,0,true)}
-          return settle(d,d.dist>37?3:d.dist>21?2:1);
+          const runOut=!!d.runIntent&&d.runProgress>.12&&d.runProgress<.88;
+          return settle(d,d.runIntent?d.completedRuns:(d.dist>37?3:d.dist>21?2:1),runOut);
         }
       }
     }
@@ -101,7 +106,7 @@ export function advance(d){
       d.ground=true;
       if(b.vy<.55){d.rolling=true;b.vy=0}
     }
-    if(speed<1||d.time-d.impact>4.5)settle(d,d.dist>37?3:d.dist>21?2:1);
+    if(speed<1||d.time-d.impact>4.5)settle(d,d.runIntent?d.completedRuns:(d.dist>37?3:d.dist>21?2:1));
     return;
   }
   if(b.y<=radius&&!d.down){

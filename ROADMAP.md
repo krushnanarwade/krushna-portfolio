@@ -2,6 +2,16 @@
 
 Hosting on Render · GitHub Actions checks main before deployment
 
+## Cricket direction · third-person default
+- [x] Keep third-person as the default, matching the supplied generated composition and showing the batter’s full stance.
+- [x] Keep first-person available as an optional camera.
+- [x] Reuse the existing swept-contact physics, delivery simulation, shot profiles, five modes, stadium and responsive controls.
+- [x] Adapt useful master-prompt ideas within the current game, including delivery variety, flight tracking, crowd/stadium reactions, shot feedback and timing.
+- [ ] Review the WhatsApp gameplay recording for visual and UX feedback. Video service was unavailable during review.
+- [x] Add optional Run input after a grounded contact, completed crossing counts and run-out outcomes when fielders collect the ball mid-crossing.
+- [ ] Improve natural movement through independently blended stance, run-up and recovery poses.
+- [ ] Verify sustained performance on a physical phone and an 8 GB integrated-graphics laptop.
+
 ## KN7 third-person release · local development
 - [x] Capture baseline render timings and review the existing solver, match modes and HUD.
 - [x] Frame the wicket, full batter and field.

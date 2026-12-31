@@ -150,6 +150,8 @@ export function play({canvas:surface,stadium,arena,mode,demo,config,letters,save
     const aim=(d.direction&&!d.swing?d.direction+' · ':'')+(demo?'Demo · ':'')+(d.swing?.shot||suggest(d))+' · '+Math.round(d.speed)+' km/h';
     const special=$('specialKN');
     const unavailable=demo||d.phase==='hit'||d.phase==='result';
+    $('runKN').hidden=demo||d.phase!=='hit'||!d.ground;
+    $('runKN').textContent=d.runIntent?'Run · '+d.completedRuns:'Run';
     for(const id of ['loftKN','defendKN','stickKN'])if($(id).hidden!==unavailable)$(id).hidden=unavailable;
     const status=score.meter===100?'Helicopter shot ready':'The Finisher';
     if(special.title!==status){special.title=status;special.setAttribute('aria-label',status)}
@@ -365,6 +367,8 @@ export function play({canvas:surface,stadium,arena,mode,demo,config,letters,save
     e.preventDefault();if(e.repeat)return;
     if(k===' '){if(!d.manual)d.loft=false;begin()}else if(k==='m')$('sound').click();else aim(k);
   });
+  listen($('runKN'),'click',()=>{if(d.phase==='hit'&&d.ground)d.runIntent=!d.runIntent});
+  listen(arena,'keydown',e=>{if(e.key.toLowerCase()==='r'&&d.phase==='hit'&&d.ground){e.preventDefault();d.runIntent=!d.runIntent}});
   listen($('hitKN'),'click',e=>{if(!e.detail)hit()});listen($('freeze'),'click',()=>pause(true));
   listen($('resumeKN'),'click',()=>pause(false));listen($('quitKN'),'click',quit);
   function visibility(){
