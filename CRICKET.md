@@ -4,6 +4,12 @@
 
 Use `python -m pip install -r requirements.txt`, then `python app.py`. Open http://127.0.0.1:8000/#signature. For static hosting run `python build.py` and serve `dist/` over HTTP. The existing Render build and publish settings are unchanged. Three.js r180 ships locally under the MIT license. No new dependency, analytics service or backend was added.
 
+## First-person player update
+
+The WebGL view starts at a 1.65 m eye height with a 66° vertical field of view. Choose 60°, 66° or 70° in Settings. The procedural player module loads with the stadium. Both padded hands use bat-local anchors. The top glove sits 52 mm above the grip origin and the bottom glove 53 mm below. The first-person shoulder position is camera-relative to keep sleeves continuous at the edge of the frame. External views use torso-relative shoulders. The pose solver changes the preparation and follow-through while preserving the calibrated strike. The lightweight Canvas fallback remains a simplified view.
+
+Run `node players.test.mjs` for two-handed grip and release tests. A local Chrome mobile emulation run on Low recorded 1.80 s to play, three input-to-feedback DOM samples of 8.2, 4.9 and 8.6 ms and 117.6 animation callbacks per second. These figures do not establish display frame rate or performance on an 8 GB laptop. The Finisher ended at 18 runs from three balls. Helicopter activation and forced context-loss recovery passed.
+
 ## Play
 
 - Click, tap, press Space or use HIT. Release near the middle of the timing band. Holding builds power over about 0.7 seconds. A/D or left/right selects a side. Repeat the same side to straighten. Mouse movement adjusts direction. W/up lofts, S/down defends. Swipe on the pitch to choose a shot.

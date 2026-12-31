@@ -47,7 +47,7 @@ export function play({canvas:surface,stadium,arena,mode,demo,config,letters,save
     field.replaceChildren(canvas);
     if(!fallback){
       try{
-        view=stadium(canvas,config.quality);
+        view=stadium(canvas,config.quality,config.fov);
         listen(canvas,'webglcontextlost',e=>{
           e.preventDefault();view.dispose();camera(true);draw();
         });
@@ -204,7 +204,9 @@ export function play({canvas:surface,stadium,arena,mode,demo,config,letters,save
     if(situationLast()&&d.time<0&&Math.floor(d.time*2)!==Math.floor((d.time-step)*2))fx.note(64,.22,.125);
     if(!bounced&&d.down)fx.note(135,.14,.12);
     if(d.phase==='hit'&&prev!=='hit'){const v=d.contact.transfer*(d.swing.soft?.35:1);
-      fx.note(0,.1,.9*v);fx.note(960-670*v,.15,.2*v);
+      // Short leather transient followed by two damped blade resonances.
+      fx.note(0,.044,.8*v);fx.note(860-565*v,.126,.19*v);
+      fx.note(1460-680*v,.074,.064*v,.003);fx.note(177,.165,.084*v,.005);
       if(d.swing.special)fx.note(150,.24,.25);
       if(config.haptic&&!demo)navigator.vibrate?.(Math.round(32*v))}
     if(d.phase==='result'&&prev!=='result'){
@@ -233,7 +235,7 @@ export function play({canvas:surface,stadium,arena,mode,demo,config,letters,save
       d.time+=dt;draw();
       if(d.time-finishAt>(quiet()?.9:1.85)){stop();return}
     }else{
-      const fast=d.phase==='hit'?(d.time-d.impact<.083&&d.swing.loft&&!quiet()?.57:3.7):1;
+      const fast=d.phase==='hit'?(d.time-d.impact<.083&&d.swing.loft&&!quiet()?.57:d.swing.special&&!quiet()&&d.time-d.impact<.46?1:3.7):1;
       carry+=dt*fast;
       while(carry>=step){tick();carry-=step}
       if(skip){while(d.phase==='hit')tick()}

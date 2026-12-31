@@ -25,7 +25,7 @@ export function delivery(score,mode='name',config={}){
   const seam=length?.06*Math.cos(index*2):0;
   const vx=(target+.22-curve*t*(t/2+after)-(turn+seam)*after)/(t+after);
   const fielders=[[-13,-17],[15,-19],[-32,-34],[34,-35],[-16,-51],[19,-48]].map(([x,z])=>({x,z,homeX:x,homeZ:z}));
-  return {type,score,mode,config,level,fielders,phase:'run',time:-1.35,ball:{x:-.22,y:2.23,z:-18.65,vx,vy,vz},
+  return {type,score,mode,config,level,fielders,releaseSpeed:vz,phase:'run',time:-1.35,ball:{x:-.22,y:2.23,z:-18.65,vx,vy,vz},
     speed:Math.hypot(vx,vy,vz)*3.6,curve,turn:turn+seam,bounce,target,height:length?height:.77,
     at:t+after,window:[.2,.155,.108][level],side:0,loft:false,manual:config.shot||'',
     down:false,ground:false,feedback:'',swing:null};

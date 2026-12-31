@@ -1,3 +1,4 @@
+import {players} from './players.js';
 import * as T from './three.module.min.js';
 
 import {pose,clamp,rope} from './innings.js';
@@ -19,7 +20,7 @@ function paper(color,grain,count,wide=1,tall=1){
     }
   });
 }
-export function stadium(canvas,quality="auto"){
+export function stadium(canvas,quality="auto",fov=66){
   const context=canvas.getContext('webgl2',{powerPreference:'low-power',antialias:false});
   if(!context)throw new Error('WebGL unavailable');
   const info=context.getExtension('WEBGL_debug_renderer_info');
@@ -27,12 +28,12 @@ export function stadium(canvas,quality="auto"){
   const low=quality==='low'||quality==='auto'&&(software||navigator.hardwareConcurrency<=4||navigator.deviceMemory<=4);
   const high=quality==='high'||quality==='auto'&&!low&&innerWidth>1000;
   const renderer=new T.WebGLRenderer({canvas,context});
-  const scene=new T.Scene(),camera=new T.PerspectiveCamera(76,1,.035,180);
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(fov,1,.035,180);
   canvas.dataset.engine='webgl';
   let ratio=high?1.45:low?.82:1,last=0,frames=0;
   function resize(){
     const w=canvas.clientWidth||1,h=canvas.clientHeight||1;
-    camera.aspect=w/h;camera.fov=w<h?96:76;
+    camera.aspect=w/h;camera.fov=fov;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(devicePixelRatio,ratio,Math.sqrt(1700000/w/h)));
     renderer.setSize(w,h,false);
@@ -186,28 +187,10 @@ export function stadium(canvas,quality="auto"){
     c.fillStyle='#d4af37';c.beginPath();c.moveTo(0,165);c.lineTo(64,239);c.lineTo(128,165);c.fill();
   });
   mesh(bat,plane,new T.MeshLambertMaterial({map:sticker}),0,-.407,.031,.099,.21,1);
-  for(const y of [-.088,.046]){
-    mesh(bat,sphere,0xd8dfe7,0,y,0,.061,.071,.061);
-    for(let i=-1;i<3;i++)mesh(bat,sphere,0xfafafa,-.012,y+i*.026-.01,.041,.054,.016,.025);
-    block(bat,0x244670,.045,y,0,.041,.099,.077);
-  }
-  const man=group(scene,0,0,0),skin=0xae6846,kit=0x963036;
-  mesh(man,tube,kit,0,1.14,0,.196,.58,.124);
-  mesh(man,sphere,skin,0,1.59,0,.118,.153,.118);
-  mesh(man,sphere,0x141823,0,1.68,-.02,.13,.089,.14);
-  block(man,0xf8fafc,0,1.25,.124,.24,.054,.015);
-  const limbs=[];
-  for(const sign of [-1,1]){
-    const arm=group(man,.22*sign,1.4,0),leg=group(man,.1*sign,.9,0);
-    mesh(arm,tube,skin,0,-.42,0,.052,.58,.052);
-    mesh(arm,tube,kit,0,-.126,0,.085,.27,.085);
-    mesh(arm,sphere,skin,0,-.73,0,.06,.08,.062);
-    mesh(leg,tube,0x20232a,0,-.4,0,.09,.81,.092);
-    block(leg,0xf0f6ff,0,-.82,.05,.14,.11,.26);limbs.push({arm,leg});
-  }
-  const hand=group(limbs[0].arm,0,-.83,0);
+  const rig=players({scene,bat,mesh,group,sphere,plane,texture,low});
+  const kit=0x963036,skin=0xae6846;
   const ball=group(scene,0,0,0);
-  mesh(ball,sphere,new T.MeshPhongMaterial({color:0xb91c1c,shininess:30,emissive:0x520009}),0,0,0,.037,.037,.037);
+  mesh(ball,sphere,new T.MeshPhongMaterial({color:0xa40f21,shininess:19,specular:0x71353a,emissive:0x430009}),0,0,0,.037,.037,.037);
   for(const z of [-.003,.003])mesh(ball,new T.TorusGeometry(.0368,.0013,5,36),0xffebdf,0,0,z,1,1,1);
   const stitches=new T.InstancedMesh(box,material(0xfff7ee),48);
   for(let i=0;i<48;i++){
@@ -218,32 +201,6 @@ export function stadium(canvas,quality="auto"){
   }
   ball.add(stitches);
   const trail=Array.from({length:low?2:7},(_,i)=>mesh(scene,sphere,unlit(0xdde1e7),0,0,0,.036-i*.004,.036-i*.004,.036-i*.004));
-  const shirt=texture(256,256,c=>{
-    c.fillStyle='#15161a';c.fillRect(0,0,256,256);c.textAlign='center';
-    c.fillStyle='#dde1e7';c.font='bold 43px Arial';c.fillText('KRUSHNA',128,60);
-    c.font='bold 158px Arial';c.fillText('07',128,210);
-  });
-  const player=group(scene,-.37,0,-.65);
-  block(player,0x17191e,0,1.13,0,.42,.58,.25);
-  mesh(player,plane,unlit(0xffffff,shirt),0,1.13,.129,.4,.45,1);
-  mesh(player,sphere,skin,0,1.55,0,.13,.15,.13);
-  mesh(player,sphere,0x1b2029,0,1.63,0,.158,.13,.17);
-  block(player,0x191b22,0,1.61,-.18,.26,.035,.17);
-  const arms=[];
-  for(const side of [-1,1]){
-    const leg=group(player,side*.12,.88,0);
-    leg.rotation.x=side*.26;
-    mesh(leg,tube,0x24262f,0,-.4,0,.105,.86,.094);
-    block(leg,0xe0e0d9,0,-.56,-.07,.18,.5,.1);
-    block(leg,0xf1f1ef,0,-.84,-.03,.19,.1,.29);
-    arms.push({side,upper:mesh(scene,tube,0x17191e,0,0,0,.077,1,.077),lower:mesh(scene,tube,skin,0,0,0,.054,1,.054)});
-  }
-  const up=new T.Vector3(0,1,0),axis=new T.Vector3(),elbow=new T.Vector3(),start=new T.Vector3();
-  function link(obj,a,b){
-    obj.visible=player.visible;
-    axis.subVectors(b,a);obj.scale.y=axis.length();
-    obj.position.lerpVectors(a,b,.5);obj.quaternion.setFromUnitVectors(up,axis.normalize());
-  }
   const defenders=Array.from({length:6},()=>{
     const root=group(scene,0,0,0);
     mesh(root,sphere,skin,0,1.57,0,.12,.15,.12);
@@ -288,21 +245,15 @@ export function stadium(canvas,quality="auto"){
 
   const look=new T.Vector3();
   function draw(d,still,win,intro=3){
-    const t=d.time,b=d.ball,p=pose(d),run=clamp((t+1.35)/1.35),follow=clamp(t/.5),back=clamp((t-.5)/.85);
-    const stride=Math.sin(15*t)*(1-clamp((t+.36)/.36));
-    man.position.set(-.69*(1-run)-.84*follow,Math.abs(stride)*.063,-24+5.35*run+follow-6.35*back);
-    limbs[0].leg.rotation.x=.55*stride+.45*follow*(1-back);
-    limbs[1].leg.rotation.x=-limbs[0].leg.rotation.x;
-    limbs[0].arm.rotation.x=-stride*.6-Math.PI*clamp((t+.42)/.42)-Math.PI*follow;
-    limbs[1].arm.rotation.x=.5*stride+1.7*clamp((t+.45)/.25)*(1-clamp((t+.2)/.32));
-    if(t<0)hand.getWorldPosition(ball.position);
-    else ball.position.set(b.x,b.y,b.z);
+    const t=d.time,b=d.ball,p=pose(d);
+    const bowler=rig.bowl(t,ball.position,d.releaseSpeed);
+    if(t>=0)ball.position.set(b.x,b.y,b.z);
     ball.rotation.set(t*17,t*(5+d.turn*3),1+(d.spin||0)*t*22);
     ball.visible=!win&&(!d.wicket||t-d.end<.2);
     const size=1+Math.min(3.5,Math.max(0,-b.z-2)*.19);
     ball.scale.setScalar(size);
     shadow.position.set(ball.position.x,.02,ball.position.z);shadow.material.opacity=1/(1+.6*b.y);
-    foot.position.z=man.position.z;batShade.position.set(p.pos[0],.02,p.pos[2]);
+    foot.position.set(bowler.x,.02,bowler.z);
     bat.position.fromArray(p.pos);
     bat.quaternion.fromArray(p.q);
     if(d.wicket&&!d.caught){
@@ -318,12 +269,15 @@ export function stadium(canvas,quality="auto"){
     }
     wicket.rotation.x=d.wicket&&!d.caught?clamp((t-d.end)*5)*1.38:0;
     const elapsed=t-(d.impact??t);
-    const tracking=d.impact!=null&&!still&&!win?clamp(elapsed*.95)*(1-clamp((t-(d.end??t)-.18)/.72)):0;
+    const tracking=d.impact!=null&&!still&&!win?clamp((elapsed-.28)*1.48)*(1-clamp((t-(d.end??t)-.18)/.72)):0;
     const push=still?0:Math.sin(clamp(win/1.7)*Math.PI/2);
     const impact=still||!d.impact?0:(d.swing.soft?.005:d.swing.special?.046:.031)*d.contact.transfer*Math.sin(clamp(elapsed/.32)*Math.PI);
-    camera.position.set(b.x*.78*tracking,1.65+(still?0:.009*Math.sin(t*3))+impact+tracking*(2+b.y*.67)+push*8,
-      -.13+Math.min(0,b.z+7)*tracking-40*push);
-    look.set(b.x*tracking,(-1.35+(still?0:Math.sin(t)*.04))*(1-tracking)+b.y*tracking+push*13,
+    camera.position.set(b.x*.78*tracking,1.65+(still?0:.007*Math.sin(t*3)-.045*Math.exp(-(((t+.76)/.17)**2)))+impact+tracking*(2+b.y*.67)+push*8,
+      -.195+Math.min(0,b.z+7)*tracking-40*push);
+    // Lift the sightline at release, then follow the bounce with a small nod.
+    const descent=clamp((t/d.at-.44)/.54);
+    const sightline=still?-1.72:-1.52-.86*descent*descent*(3-2*descent);
+    look.set(b.x*tracking,(sightline+(still?0:Math.sin(t)*.04))*(1-tracking)+b.y*tracking+push*13,
       -12*(1-tracking)+(b.z-1)*tracking-54*push);
     const angle=d.camera||'first';
     if(angle==='behind'){camera.position.set(1.2,2.1,3.1);look.set(0,1,-7)}
@@ -337,17 +291,12 @@ export function stadium(canvas,quality="auto"){
     }
     banks.forEach((tower,i)=>tower.visible=intro>.5+i*.13);
     camera.lookAt(look);
-    player.visible=angle!=='first'||opening>.4;
-    const transfer=d.swing?clamp((t-d.swing.start)*6)*(1-clamp((t-d.swing.pass-.17)*2)):0;
-    player.position.x=-.37+(p.pos[0]-.3)*.2;
-    player.position.z=-.65+transfer*(d.swing?.cross?.17:-.19);
-    player.rotation.y=(d.swing?.side||0)*transfer*.37;
-    for(const {upper,lower,side} of arms){
-      start.copy(player.position);start.x+=side*.2;start.y=1.36;
-      elbow.lerpVectors(start,bat.position,.45);elbow.x+=side*.16;elbow.y-=.1;
-      link(upper,start,elbow);link(lower,elbow,bat.position);
-    }
-    bat.visible=(angle!=="first"||tracking<.55)&&!win;
+    bat.visible=(angle!=='first'||tracking<.55)&&!win;
+    const tip=rig.stance(d,angle!=='first'||opening>.4,still,camera.position);
+    batShade.visible=bat.visible;
+    batShade.position.set(tip.x+.05,.021,tip.z+.045);
+    batShade.material.opacity=.72/(1+Math.max(0,tip.y)*5);
+    batShade.scale.set(.19+tip.y*.08,.32+Math.abs(tip.z-p.pos[2]),1);
     trail.forEach((part,i)=>{
       part.visible=!still&&d.phase==='hit'&&d.swing.loft;
       if(part.visible)part.position.set(b.x-b.vx*i*.011,b.y-b.vy*i*.011,b.z-b.vz*i*.011);

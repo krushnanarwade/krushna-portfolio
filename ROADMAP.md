@@ -2,6 +2,14 @@
 
 Hosting on Render · GitHub Actions checks main before deployment
 
+## KN7 first-person player
+- [x] Replace floating gloves with paired grip anchors, articulated arms, jersey sleeves, contoured forearms and a jointed bowler.
+- [x] Add adjustable 60°, 66° and 70° vertical fields of view, pitch tap, shot-specific recovery, contact vibration and wood impact audio.
+- [x] Inspect WebGL stance, lifts, release and stroke frames. Check both hands on all eight strokes and release position and speed across 11 deliveries. Run the physics, game, build and portfolio tests.
+- [ ] Verify on physical integrated graphics and touch devices.
+- [x] Approved for deployment through GitHub Actions and Render.
+- [ ] Verify the live player rig and camera settings.
+
 ## KN7 Cricket
 - [x] Review architecture, basketball controls, rendering, timing and baseline performance.
 - [x] Verify swept contact and batting input.
@@ -9,7 +17,7 @@ Hosting on Render · GitHub Actions checks main before deployment
 - [x] Verify match outcomes, replay isolation, PNG downloads, tablet HUD fix, all eight requested widths, context recovery and portfolio regression. See [measurements and controls](CRICKET.md).
 - [ ] Confirm physical-device performance, haptics and native sharing. No external messages were sent.
 - [x] Approved for release through GitHub Actions and Render.
-- [ ] Verify KN7 on the public domain.
+- [x] Deployed c03710e after [CI passed](https://github.com/krushnanarwade/krushna-portfolio/actions/runs/52897445574). All nine game files matched on Render and the custom domain. Mobile Chrome emulation verified a live Finisher delivery and switching to basketball without page errors.
 
 ## Google Analytics · 31 December 2026
 

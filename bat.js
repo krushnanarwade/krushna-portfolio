@@ -19,21 +19,50 @@ export function rotate([a,b,c,d],[x,y,z],inverse=false){
   const u=2*(b*z-c*y),v=2*(c*x-a*z),w=2*(a*y-b*x);
   return [x+d*u+b*w-c*v,y+d*v+c*u-a*w,z+d*w+a*v-b*u];
 }
+
 export function pose(d,time=d.time){
-  const s=d.swing,prep=ease((time+.4)/.8);
-  const idle=[.3,1.15+.008*Math.sin(time*3)+.07*prep,-1.06];
-  const rest=rotation(-.24*prep,0,.38);
+  const s=d.swing,prep=ease((time+.35)/.72);
+  const tap=Math.exp(-(((time+.76)/.17)**2));
+  const settle=1-ease((time-d.at-.08)/.52);
+  const liftReady=prep*settle;
+  const idle=[.153+.014*Math.sin(time*3)+.022*liftReady,
+    1.126+.007*Math.sin(time*3)+.093*liftReady-.305*tap,-1.16-.046*tap];
+  const rest=rotation(-.09-.26*liftReady+.09*tap,-.105,.22+.13*liftReady-.13*tap);
   if(!s||time<s.start)return {pos:idle,q:rest};
   const t=time-s.pass,u=clamp((time-s.start)/(s.pass-s.start));
-  const reach=ease(u*1.28)*(1-ease((t-.25)/.38));
+  // Keep the strike transform and angular velocity exact at t=0. Shape
+  // preparation and recovery outside contact with stroke-specific easing.
+  const duration=s.soft?.17:s.special?.43:s.cross?.25:s.shot==='Cover drive'?.235:.31;
+  const reach=ease(u*1.28)*(1-ease((t-duration*.86)/.4));
+  // Retain the calibrated stroke through the collision interval. Transition
+  // to the longer finish only after the ball has left the face.
+  const finish=ease((t-.035)/.14);
+  const gather=ease((-t-.04)/.13);
   const lift=Math.sin(Math.PI*u);
+  const oldFollow=ease(t/(s.special?.4:.26));
   const wrist=Math.atan(t*s.rate);
-  const follow=ease(t/(s.special?.4:.26)),circle=s.special?follow*Math.PI*2:0;
-  const liftFactor=s.soft?.22:s.loft?1.36:1;
-  const extension=s.soft?.12:s.cross?-.13:.34;
-  const pos=mix(idle,[s.grip[0]+s.side*.37*follow+.23*Math.sin(circle),s.grip[1]+(.15*lift+.32*follow)*liftFactor,s.grip[2]-extension*follow],reach);
-  const turn=s.cross?s.side*wrist:s.side*(s.shot==='Flick'?.95:.46)*follow;
-  const q=blend(rest,rotation(s.pitch+(s.cross?.18:1)*wrist,s.yaw+turn,s.roll+.58*follow+circle),reach);
+  const follow=oldFollow+(ease(t/duration)-oldFollow)*finish,circle=s.special?follow*Math.PI*2:0;
+  const cover=s.shot==='Cover drive',flick=s.shot==='Flick';
+  const arc=s.soft?.035:s.cross?.09:s.loft?.29:cover?.21:.17;
+  const sweep=s.soft?0:s.cross?.54:flick?.29:cover?.32:.15;
+  const extended=mix(idle,[
+    s.grip[0]+s.side*sweep*follow+.118*Math.sin(circle)+.078*lift,
+    s.grip[1]+(s.soft?.043:.132)*lift+arc*follow+.068*(1-Math.cos(circle)),
+    s.grip[2]+(s.cross?.21:.088)*follow+.072*lift],reach);
+  const calibrated=mix(idle,[s.grip[0]+s.side*.37*oldFollow+.23*Math.sin(circle),
+    s.grip[1]+.15*lift*(s.soft?.22:s.loft?1.36:1)+.32*oldFollow*(s.soft?.22:s.loft?1.36:1),
+    s.grip[2]-(s.soft?.12:s.cross?-.13:.34)*oldFollow],reach);
+  const pos=mix(calibrated,extended,finish+gather);
+  const turn=s.cross?s.side*wrist:s.side*(flick?.95:.46+finish*(cover?.07:-.11))*follow;
+  const vibration=d.impact!=null&&time>d.impact?.013*Math.sin((time-d.impact)*169)*Math.exp(-29*(time-d.impact)):0;
+  // The helicopter circles around the shoulder plane. Keep the wrists
+  // pronated through the arc instead of twisting the forearms a full turn.
+  const orbit=s.special?finish:0;
+  const roll=s.roll+(.58+finish*(s.soft?-.48:cover?.17:-.12))*follow+
+    circle*(1-orbit)+orbit*.48*Math.sin(circle);
+  const pitch=s.pitch+(s.cross?.18:1)*wrist;
+  const sweepPitch=pitch+orbit*(1.56-.73*Math.cos(circle)-pitch);
+  const q=blend(rest,rotation(sweepPitch+vibration,s.yaw+turn+.92*orbit*Math.sin(circle),roll),reach);
   return {pos,q};
 }
 export const techniques=['Straight drive','Cover drive','Pull','Flick','Cut','Lofted drive','Defence','Helicopter'];

@@ -16,6 +16,7 @@ $('games').innerHTML=`
  <label>Difficulty<select id="levelKN"><option value="0">Beginner</option><option value="1">Professional</option><option value="2">Expert</option></select></label>
  <label>Graphics<select id="qualityKN"><option value="auto">Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
  <label>Camera<select id="viewKN"><option value="first">First person</option><option value="behind">Behind batter</option></select></label>
+ <label>Vertical FOV<select id="fovKN"><option value="60">60°</option><option value="66" selected>66°</option><option value="70">70°</option></select></label>
  <label>Technique<select id="techKN"><option value="">Automatic</option><option>Straight drive</option><option>Cover drive</option><option>Pull</option><option>Flick</option><option>Cut</option><option>Lofted drive</option><option>Defence</option></select></label>
  <label class="nets">Delivery<select id="typeKN"><option>Mixed</option><option>Straight</option><option>Good length</option><option>Full</option><option>Slower</option><option>In-swing</option><option>Spin</option><option>Short</option><option>Yorker</option><option>Full toss</option><option>Out-swing</option><option>Bouncer</option></select></label>
  <label class="nets">Speed<select id="paceKN"><option value="">Automatic</option><option value="48">48 km/h</option><option value="64">64 km/h</option><option value="80">80 km/h</option><option value="96">96 km/h</option></select></label>
@@ -130,7 +131,7 @@ $('settingsKN').onclick=()=>{lobby.hidden=true;$('knSetup').hidden=false;$('leve
 $('setKN').onclick=()=>{$('knSetup').hidden=true;lobby.hidden=false;$('settingsKN').focus()};
 function settings(mode){
  const practice=mode==='practice',type=$('typeKN').selectedIndex-1;
- return {level:+$('levelKN').value,quality:$('qualityKN').value,camera:$('viewKN').value,shot:$('techKN').value,
+ return {level:+$('levelKN').value,quality:$('qualityKN').value,fov:+$('fovKN').value,camera:$('viewKN').value,shot:$('techKN').value,
    type:practice&&type>=0?type:undefined,speed:practice?+$('paceKN').value:0,
    assist:$('assistKN').checked,haptic:$('vibrateKN').checked};
 }
@@ -150,7 +151,7 @@ async function start(demo){
     if(demo&&!match){$('format').value='name';describe()}
     lobby.hidden=$('rules').hidden=true;arena.classList.add('playing');
     if(!arena.classList.contains('expanded'))arena.scrollIntoView({block:'center',behavior:'instant'});
-    session=play({canvas,stadium:render?.stadium,arena,mode,demo,config:demo?{level:0,assist:true,quality:settings(mode).quality}:settings(mode),letters,saved:demo?null:match,quit:()=>{if(!demo)match=null;reset();$('startKN').focus()}});
+    session=play({canvas,stadium:render?.stadium,arena,mode,demo,config:demo?{level:0,assist:true,quality:settings(mode).quality,fov:settings(mode).fov}:settings(mode),letters,saved:demo?null:match,quit:()=>{if(!demo)match=null;reset();$('startKN').focus()}});
     sound();
     if(!demo)match=null;
   }catch(err){
